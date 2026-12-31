@@ -89,6 +89,9 @@
   "spell.firesenderexpansion.chain_grapple": "Chain Grapple",
   "spell.firesenderexpansion.chain_grapple.guide": "Shoot out a chain that pulls you in or anything you hit towards you. Sneak to dismiss the chains.",
 
+  "spell.firesenderexpansion.gate_chain": "Gate of Ender: Chains",
+  "spell.firesenderexpansion.gate_chain.guide": "Summon a large number of chains to restrain a creature in your sight",
+
   "spell.firesenderexpansion.infinite_void": "Manifest Domain: Void",
   "spell.firesenderexpansion.infinite_void.guide": "Manifest a small vacuum in the world, drawing everyone nearby into an existence where all is void. The space will collapse shortly after existing, but while active you will also gain significant strength.",
   "death.firesenderexpansion.void_sure_hit": "%1$s was consumed by the Void",
@@ -98,7 +101,9 @@
   "ui.firesenderexpansion.force": "%d Force",
   "ui.firesenderexpansion.radius": "%d Radius",
   "ui.firesenderexpansion.numSwords": "%d Swords",
+  "ui.firesenderexpansion.numChains": "%d Chains",
   "ui.firesenderexpansion.duration_multiplier": "%dx Duration",
+
 
   "effect.firesenderexpansion.aspect_of_the_shulker_effect": "Aspect of the Shulker",
   "effect.firesenderexpansion.aspect_of_the_shulker_effect.description": "Magical damage additionally spawns a homing shulker bullet, on a small cooldown",

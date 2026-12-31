@@ -1,6 +1,6 @@
 package net.fireofpower.firesenderexpansion.effects;
 
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import io.redspace.ironsspellbooks.effect.MagicMobEffect;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.util.Utils;

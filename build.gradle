@@ -167,6 +167,9 @@ dependencies {
     // IPL ***************************************************************************************************
     implementation "io.redspace:irons_lib:${irons_lib_version}"
 
+    // SKILLCASTING ***************************************************************************************************
+    implementation "io.redspace:skillcasting:${irons_skillcasting_version}"
+
     // GECKOLIB ***************************************************************************************************
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
 

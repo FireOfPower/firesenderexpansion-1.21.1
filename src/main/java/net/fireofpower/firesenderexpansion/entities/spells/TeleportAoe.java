@@ -1,8 +1,8 @@
 package net.fireofpower.firesenderexpansion.entities.spells;
 
-import io.redspace.ironsspellbooks.api.events.SpellTeleportEvent;
-import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.events.SpellTeleportEvent;
+import io.redspace.ironsspellbooks.data.MagicData;
+import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import io.redspace.ironsspellbooks.entity.spells.AoeEntity;

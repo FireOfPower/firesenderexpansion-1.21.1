@@ -1,28 +1,44 @@
 {
-  "format_version": "1.8.0",
-  "animations": {
-    "misc.idle": {
-      "animation_length": 1,
-      "bones": {
-        "Portal": {
-          "scale": {
-            "0.0": {
-              "vector": [0, 0, 0]
-            },
-            "0.25": {
-              "vector": [1, 1, 1],
-              "easing": "easeInQuint"
-            },
-            "0.75": {
-              "vector": [1, 1, 1]
-            },
-            "1.0": {
-              "vector": [0, 0, 0]
-            }
-          }
-        }
-      }
-    }
-  },
-  "geckolib_format_version": 2
+	"format_version": "1.8.0",
+	"animations": {
+		"misc.idle": {
+			"animation_length": 1
+		},
+		"misc.open": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.25,
+			"bones": {
+				"Portal": {
+					"scale": {
+						"0.0": {
+							"vector": [0, 0, 0],
+							"easing": "linear"
+						},
+						"0.25": {
+							"vector": [1, 1, 1],
+							"easing": "easeInQuint"
+						}
+					}
+				}
+			}
+		},
+		"misc.close": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.25,
+			"bones": {
+				"Portal": {
+					"scale": {
+						"0.0": {
+							"vector": [1, 1, 1],
+							"easing": "linear"
+						},
+						"0.25": {
+							"vector": [0, 0, 0],
+							"easing": "linear"
+						}
+					}
+				}
+			}
+		}
+	}
 }

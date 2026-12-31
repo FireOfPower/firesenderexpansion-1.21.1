@@ -12,7 +12,6 @@ public class Config
     public static final ModConfigSpec.BooleanValue ALLOW_INFUSED_OBSIDIAN_FRAGMENTS;
     public static final ModConfigSpec.BooleanValue ALLOW_FILLING_VOID_STAFF_WITH_BLACK_HOLE;
     public static final ModConfigSpec.BooleanValue ALLOW_CRAFTING_CRYSTAL_HEART;
-    public static final ModConfigSpec.BooleanValue ALLOW_SWORD_HAIL;
     public static final ModConfigSpec.BooleanValue HOLLOW_CRYSTAL_BREAK_PROJECTILES;
     public static final ModConfigSpec.BooleanValue INFINITE_VOID_KEEPINV;
 
@@ -23,9 +22,6 @@ public class Config
             BUILDER.push("General");
             BUILDER.comment("If you want to modify stats relating to this mod's spells, check the ISS server config.");
             DISCLAIMER_MSG = BUILDER.worldRestart().define("understand", true);
-
-            BUILDER.comment("Should Gate of Ender have its sneak-cast variant? Default is false");
-            ALLOW_SWORD_HAIL = BUILDER.worldRestart().define("allow_sword_hail",false);
 
             BUILDER.comment("Should Hollow Crystal break any projectiles it touches? Default is true");
             HOLLOW_CRYSTAL_BREAK_PROJECTILES = BUILDER.worldRestart().define("hollow_crystal_break_projectiles",true);

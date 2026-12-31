@@ -1,13 +1,13 @@
 package net.fireofpower.firesenderexpansion.events;
 
-import io.redspace.ironsspellbooks.api.config.ModifyDefaultConfigValuesEvent;
-import io.redspace.ironsspellbooks.api.config.SpellConfigParameter;
-import io.redspace.ironsspellbooks.api.events.CustomizeScrollModNameEvent;
+import io.redspace.ironsspellbooks.events.config.ModifyDefaultConfigValuesEvent;
+import io.redspace.ironsspellbooks.config.spell_config.SpellConfigParameter;
+import io.redspace.ironsspellbooks.events.CustomizeScrollModNameEvent;
 import io.redspace.ironsspellbooks.api.events.SpellPreCastEvent;
-import io.redspace.ironsspellbooks.api.events.SpellTeleportEvent;
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
-import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
+import io.redspace.ironsspellbooks.events.SpellTeleportEvent;
+import io.redspace.ironsspellbooks.registries.AttributeRegistry;
+import io.redspace.ironsspellbooks.registries.SchoolRegistry;
+import io.redspace.ironsspellbooks.registries.SpellRegistry;
 import io.redspace.ironsspellbooks.item.curios.CurioBaseItem;
 import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;

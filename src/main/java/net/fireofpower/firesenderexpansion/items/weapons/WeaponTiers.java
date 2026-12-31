@@ -1,6 +1,7 @@
 package net.fireofpower.firesenderexpansion.items.weapons;
 
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.skillcasting.registry.SkillcastingAttributes;
+import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
 import io.redspace.ironsspellbooks.item.weapons.IronsWeaponTier;
 import io.redspace.ironsspellbooks.registries.ItemRegistry;
@@ -16,10 +17,10 @@ import java.util.function.Supplier;
 public class WeaponTiers implements Tier, IronsWeaponTier {
 
     public static WeaponTiers VOID_STAFF = new WeaponTiers(2031,7F,-2.6F,15, BlockTags.INCORRECT_FOR_NETHERITE_TOOL,() -> Ingredient.of(ItemRegistry.MITHRIL_INGOT.get()),
-            new AttributeContainer(AttributeRegistry.COOLDOWN_REDUCTION, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+            new AttributeContainer(SkillcastingAttributes.COOLDOWN_REDUCTION, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
             new AttributeContainer(AttributeRegistry.SPELL_POWER, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
             new AttributeContainer(AttributeRegistry.ENDER_SPELL_POWER, 0.1, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-            new AttributeContainer(AttributeRegistry.CAST_TIME_REDUCTION, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            new AttributeContainer(SkillcastingAttributes.CAST_TIME_REDUCTION, 0.15, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 
     private final int uses;
     private final float speed;

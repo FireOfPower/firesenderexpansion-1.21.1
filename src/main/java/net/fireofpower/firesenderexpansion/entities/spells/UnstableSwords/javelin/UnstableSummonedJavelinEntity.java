@@ -1,0 +1,35 @@
+package net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.javelin;
+
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.UnstableWeaponEntity;
+import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Level;
+import software.bernie.geckolib.animatable.GeoEntity;
+
+public class UnstableSummonedJavelinEntity extends UnstableWeaponEntity implements GeoEntity {
+    public UnstableSummonedJavelinEntity(Level level, LivingEntity shooter) {
+        this((EntityType) EntityRegistry.UNSTABLE_SUMMONED_JAVELIN.get(), level);
+        this.setOwner(shooter);
+        this.setNoGravity(true);
+    }
+
+    public UnstableSummonedJavelinEntity(EntityType<UnstableSummonedJavelinEntity> UnstableWeaponEntityType, Level level) {
+        super(UnstableWeaponEntityType,level);
+    }
+
+    @Override
+    public void trailParticles() {
+
+    }
+
+    @Override
+    public void impactParticles(double v, double v1, double v2) {
+
+    }
+
+    @Override
+    public float getSpeed() {
+        return super.getSpeed();
+    }
+}

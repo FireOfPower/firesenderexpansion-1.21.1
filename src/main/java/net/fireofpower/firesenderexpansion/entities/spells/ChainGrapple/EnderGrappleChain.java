@@ -1,13 +1,14 @@
 package net.fireofpower.firesenderexpansion.entities.spells.ChainGrapple;
 
-import io.redspace.ironsspellbooks.api.magic.MagicData;
+import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
-import io.redspace.ironsspellbooks.damage.SpellDamageSource;
+import io.redspace.ironsspellbooks.spells.SpellDamageSource;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import io.redspace.ironsspellbooks.entity.spells.ender_chain.EnderChain;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
+import net.fireofpower.firesenderexpansion.entities.spells.GateOfEnder.GatePortal;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapier.UnstableSummonedRapierEntity;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
 import net.fireofpower.firesenderexpansion.registries.SpellRegistries;
@@ -81,16 +82,19 @@ public class EnderGrappleChain extends EnderChain implements AntiMagicSusceptibl
             setPullStrength(0);
         } else if (getVictim() instanceof EnderChainHookEntity hook && hook.isInGround()) {
             //lodged in block
-            setRestraintStrength(0);
-            setPullStrength(0.05f);
-            if(getOwner().distanceTo(getVictim()) < 3){
-                trueBreakChain();
+            if(getOwner() instanceof GatePortal){
+            }else {
+                setRestraintStrength(0);
+                setPullStrength(0.05f);
+                if (getOwner().distanceTo(getVictim()) < 3) {
+                    trueBreakChain();
+                }
             }
         }else if (!(getVictim() instanceof EnderChainHookEntity) && getVictim() != null){
             //stuck to entity
             setRestraintStrength(0.05f);
             setPullStrength(0);
-            if(getOwner().distanceTo(getVictim()) < 3){
+            if(getOwner().distanceTo(getVictim()) < 3 && !(getOwner() instanceof GatePortal)){
                 trueBreakChain();
             }
         }
@@ -217,9 +221,7 @@ public class EnderGrappleChain extends EnderChain implements AntiMagicSusceptibl
             deltaV.multiply(deltaV);
             owner.setDeltaMovement(owner.getDeltaMovement().add(deltaV));
             owner.hurtMarked = true;
-            if (owner.getDeltaMovement().y >= 0) {
-                owner.resetFallDistance();
-            }
+            owner.resetFallDistance();
         }
     }
 

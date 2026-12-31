@@ -1,7 +1,7 @@
 package net.fireofpower.firesenderexpansion.registries;
 
-import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
-import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
+import io.redspace.ironsspellbooks.spells.AbstractSpell;
+import io.redspace.ironsspellbooks.registries.SpellRegistry;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.spells.*;
 import net.neoforged.bus.api.IEventBus;
@@ -34,4 +34,5 @@ public class SpellRegistries {
     public static final Supplier<AbstractSpell> SCINTILLATING_STRIDE = registerSpell(new ScintillatingStrideSpell());
     public static final Supplier<AbstractSpell> ENDS_REJUVENATION = registerSpell(new EndsRejuvenationSpell());
     public static final Supplier<AbstractSpell> CHAIN_GRAPPLE = registerSpell(new ChainGrappleSpell());
+    public static final Supplier<AbstractSpell> GATE_CHAIN = registerSpell(new GateChainSpell());
 }

@@ -1,7 +1,8 @@
 package net.fireofpower.firesenderexpansion.effects;
 
-import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.skillcasting.registry.SkillcastingAttributes;
+import io.redspace.ironsspellbooks.data.MagicData;
+import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import io.redspace.ironsspellbooks.effect.MagicMobEffect;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import net.acetheeldritchking.aces_spell_utils.utils.RibbonHandler;
@@ -28,7 +29,7 @@ public class AscendedCasterEffect extends MobEffect {
         super(MobEffectCategory.BENEFICIAL, Utils.rgbToInt(125,55,171));
         addAttributeModifier(AttributeRegistry.MANA_REGEN, ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID,"ascended_caster_mana_regen"), 0.25, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         addAttributeModifier(AttributeRegistry.SPELL_POWER, ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID,"ascended_caster_spell_power"),0.1,AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
-        addAttributeModifier(AttributeRegistry.COOLDOWN_REDUCTION, ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID,"ascended_caster_cooldown_reduction"),0.1,AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        addAttributeModifier(SkillcastingAttributes.COOLDOWN_REDUCTION, ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID,"ascended_caster_cooldown_reduction"),0.1,AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         addAttributeModifier(NeoForgeMod.CREATIVE_FLIGHT, ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID,"ascended_caster_flight"),1,AttributeModifier.Operation.ADD_VALUE);
     }
 

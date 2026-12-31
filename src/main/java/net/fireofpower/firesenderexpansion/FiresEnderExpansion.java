@@ -18,6 +18,8 @@ import net.fireofpower.firesenderexpansion.entities.spells.InfiniteVoid.Infinite
 import net.fireofpower.firesenderexpansion.entities.spells.MagicEndCrystal.MagicEndCrystalRenderer;
 import net.fireofpower.firesenderexpansion.entities.spells.ObsidianRod.ObsidianRodRenderer;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.claymore.UnstableSummonedClaymoreModel;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.javelin.UnstableSummonedJavelinEntity;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.javelin.UnstableSummonedJavelinModel;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapier.UnstableSummonedRapierModel;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.sword.UnstableSummonedSwordModel;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.UnstableSummonedSwordRenderer;
@@ -142,6 +144,7 @@ public class FiresEnderExpansion
             event.registerEntityRenderer(EntityRegistry.UNSTABLE_SUMMONED_SWORD.get(), (e) -> new UnstableSummonedSwordRenderer(e, UnstableSummonedSwordModel::new));
             event.registerEntityRenderer(EntityRegistry.UNSTABLE_SUMMONED_RAPIER.get(), (e) -> new UnstableSummonedSwordRenderer(e, UnstableSummonedRapierModel::new));
             event.registerEntityRenderer(EntityRegistry.UNSTABLE_SUMMONED_CLAYMORE.get(), (e) -> new UnstableSummonedSwordRenderer(e, UnstableSummonedClaymoreModel::new));
+            event.registerEntityRenderer(EntityRegistry.UNSTABLE_SUMMONED_JAVELIN.get(), (e) -> new UnstableSummonedSwordRenderer(e, UnstableSummonedJavelinModel::new));
             event.registerEntityRenderer(EntityRegistry.NOVA_STAR.get(), (e) -> new BinaryStarRenderer(e, NovaStarModel::new));
             event.registerEntityRenderer(EntityRegistry.OBSIDIAN_STAR.get(), (e) -> new BinaryStarRenderer(e, ObsidianStarModel::new));
             event.registerEntityRenderer(EntityRegistry.MAGIC_END_CRYSTAL.get(), MagicEndCrystalRenderer::new);

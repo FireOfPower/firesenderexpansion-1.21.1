@@ -1,6 +1,6 @@
 package net.fireofpower.firesenderexpansion.effects;
 
-import io.redspace.ironsspellbooks.damage.SpellDamageSource;
+import io.redspace.ironsspellbooks.spells.SpellDamageSource;
 import io.redspace.ironsspellbooks.effect.MagicMobEffect;
 import net.fireofpower.firesenderexpansion.Config;
 import net.fireofpower.firesenderexpansion.entities.spells.MagicShulkerBullet;

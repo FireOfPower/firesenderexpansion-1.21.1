@@ -3,15 +3,23 @@ package net.fireofpower.firesenderexpansion.entities.spells.GateOfEnder;
 import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;
 import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import net.fireofpower.firesenderexpansion.entities.spells.ChainGrapple.EnderChainHookEntity;
+import net.fireofpower.firesenderexpansion.entities.spells.ChainGrapple.EnderGrappleChain;
+import net.fireofpower.firesenderexpansion.entities.spells.HollowCrystal.HollowCrystal;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.UnstableWeaponEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.claymore.UnstableSummonedClaymoreEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapier.UnstableSummonedRapierEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.sword.UnstableSummonedSwordEntity;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
 import net.minecraft.core.Holder;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,10 +27,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
@@ -30,8 +35,9 @@ import java.util.Optional;
 
 public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
     public float speed = 0;
-    public boolean swordHoming = false;
     public int delay = 5;
+    private Entity gateItem;
+    private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(GatePortal.class, EntityDataSerializers.INT);
 
     public GatePortal(Level level, LivingEntity shooter, int delay) {
         this((EntityType) EntityRegistry.GATE_PORTAL.get(), level);
@@ -46,29 +52,21 @@ public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
 
     @Override
     protected void rotateWithMotion() {
-
     }
 
-    public void shootSword(){
-        Vec3 origin = this.position();
-        double choice = Math.random() * 3;
-        UnstableWeaponEntity weapon;
-        if(choice < 1){
-            weapon = new UnstableSummonedSwordEntity(this.level(), (LivingEntity) this.getOwner());
-        }else if (choice < 2){
-            weapon = new UnstableSummonedRapierEntity(this.level(), (LivingEntity) this.getOwner());
-        }else{
-            weapon = new UnstableSummonedClaymoreEntity(this.level(), (LivingEntity) this.getOwner());
+    public void shootGateItem(){
+        Entity gateItem = getGateItem();
+        if(gateItem == null) { return; }
+        if(gateItem instanceof EnderGrappleChain chain){
+            level().addFreshEntity(chain);
         }
-        this.setPos(origin.subtract(0.0,this.getBbHeight()/2,0.0));
-        weapon.setPos(origin.add(0,weapon.getBbHeight()/2,0));
-        weapon.setDamage(this.getDamage());
-        weapon.setSpeed(0.01f);
-        weapon.setHoming(swordHoming);
-        weapon.shoot(this.getLookAngle());
-        this.level().playSound((Player)null, origin.x, origin.y, origin.z, SoundRegistry.ECHOING_STRIKE, SoundSource.PLAYERS, 0.1F, 1.0F);
-        this.level().addFreshEntity(weapon);
-
+        if(gateItem instanceof UnstableWeaponEntity weapon) {
+            gateItem.setXRot(getXRot());
+            gateItem.setYRot(getYRot());
+            weapon.setSpeed(0.01f);
+            weapon.shoot(getLookAngle());
+            level().addFreshEntity(gateItem);
+        }
         //particles
         if(this.level() instanceof ServerLevel level) {
             level.sendParticles(ParticleRegistry.UNSTABLE_ENDER_PARTICLE.get(), this.getX(), this.getY(), this.getZ(), 5, 0, 0, 0, 0.1);
@@ -82,12 +80,31 @@ public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
     @Override
     public void tick() {
         if(tickCount == delay){
-            shootSword();
+            shootGateItem();
         }
-        if(tickCount > 20){
+        if(tickCount == getLifetime() - 10 && getGateItem() instanceof EnderGrappleChain chain){
+            chain.trueBreakChain();
+        }
+        if(tickCount > getLifetime()){
             discard();
         }
         super.tick();
+    }
+
+    public int getLifetime() {
+        return this.entityData.get(DURATION);
+    }
+
+    public void setLifetime(int lifetime) {
+        this.entityData.set(DURATION,lifetime);
+    }
+
+    public void setGateItem(Entity gateItem) {
+        this.gateItem = gateItem;
+    }
+
+    public Entity getGateItem() {
+        return gateItem;
     }
 
     @Override
@@ -119,8 +136,18 @@ public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
     }
 
     private PlayState predicate(AnimationState<GatePortal> event){
-        event.getController().setAnimation(DefaultAnimations.IDLE);
+        if(tickCount <= 10) {
+            event.getController().setAnimation(RawAnimation.begin().thenPlayAndHold("misc.open"));
+        }else if(tickCount >= getLifetime() - 10){
+            event.getController().setAnimation(RawAnimation.begin().thenPlayAndHold("misc.close"));
+        }
         return PlayState.CONTINUE;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DURATION,0);
     }
 
     @Override

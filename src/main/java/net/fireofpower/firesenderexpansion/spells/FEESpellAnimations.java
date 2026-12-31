@@ -1,6 +1,6 @@
 package net.fireofpower.firesenderexpansion.spells;
 
-import io.redspace.ironsspellbooks.api.util.AnimationHolder;
+import io.redspace.skillcasting.animation.AnimationHolder;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.minecraft.resources.ResourceLocation;
 

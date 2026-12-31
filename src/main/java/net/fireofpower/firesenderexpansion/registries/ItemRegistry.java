@@ -1,6 +1,7 @@
 package net.fireofpower.firesenderexpansion.registries;
 
-import io.redspace.ironsspellbooks.api.registry.AttributeRegistry;
+import io.redspace.skillcasting.registry.SkillcastingAttributes;
+import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import io.redspace.ironsspellbooks.item.SpellBook;
 import io.redspace.ironsspellbooks.item.curios.CurioBaseItem;
 import io.redspace.ironsspellbooks.item.weapons.AttributeContainer;
@@ -74,7 +75,7 @@ public class ItemRegistry {
     public static final DeferredHolder<Item, Item> ENDCHIRIDION = ITEMS.register("endchiridion", () ->
             new SpellBook(10).withSpellbookAttributes(
                     //new AttributeContainer(AttributeRegistry.SPELL_POWER, .1F, AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
-                    new AttributeContainer(AttributeRegistry.CAST_TIME_REDUCTION,.2F,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
+                    new AttributeContainer(SkillcastingAttributes.CAST_TIME_REDUCTION,.2F,AttributeModifier.Operation.ADD_MULTIPLIED_BASE),
                     new AttributeContainer(AttributeRegistry.MAX_MANA, 200, AttributeModifier.Operation.ADD_VALUE)
             ));
 

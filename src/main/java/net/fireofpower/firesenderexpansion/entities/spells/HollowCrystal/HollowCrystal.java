@@ -1,8 +1,8 @@
 package net.fireofpower.firesenderexpansion.entities.spells.HollowCrystal;
 
-import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.util.CameraShakeData;
-import io.redspace.ironsspellbooks.api.util.CameraShakeManager;
+import io.redspace.ironsspellbooks.data.MagicData;
+import io.redspace.ironsspellbooks.data.CameraShakeData;
+import io.redspace.ironsspellbooks.data.CameraShakeManager;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
@@ -330,7 +330,7 @@ public class HollowCrystal extends AbstractMagicProjectile implements GeoEntity,
 
     private boolean ctsByOwner(MagicData playerMagicData){
         for(Player player : this.level().players()){
-            if(MagicData.getPlayerMagicData(player).equals(playerMagicData)){
+            if(MagicData.get(player).equals(playerMagicData)){
                 return true;
             }
         }

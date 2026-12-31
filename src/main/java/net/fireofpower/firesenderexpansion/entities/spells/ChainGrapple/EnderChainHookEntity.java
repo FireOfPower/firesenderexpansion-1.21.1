@@ -23,7 +23,10 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,18 +105,23 @@ public class EnderChainHookEntity extends AbstractMagicProjectile {
             this.discard();
         }
         super.tick();
-        List<LivingEntity> nearbyEntities = level().getEntitiesOfClass(LivingEntity.class,this.getBoundingBox());
-        if(getOwner() != null) {
-            nearbyEntities.remove(getOwner());
-        }
-        nearbyEntities.remove(this);
-        if(!nearbyEntities.isEmpty()) {
-            LivingEntity hitEntity = nearbyEntities.stream().filter(e -> e instanceof LivingEntity).toList().getFirst();
-            EnderGrappleChain chain = getChain();
-            if(chain != null && hitEntity != chain.getOwner()) {
-                chain.setVictim(hitEntity);
+        Vec3 destination = position().add(getDeltaMovement());
+        List<HitResult> entities = raycastForEntitiesAlongPath(destination, position());
+        for (HitResult hitResult : entities) {
+            if (!(hitResult instanceof EntityHitResult entityHitResult)) {
+                continue;
             }
-            markedForDiscard = true;
+            if (entityHitResult.getType() != HitResult.Type.MISS && !NeoForge.EVENT_BUS.post(new ProjectileImpactEvent(this, entityHitResult)).isCanceled()) {
+                Entity hitEntity = entityHitResult.getEntity();
+                EnderGrappleChain chain = getChain();
+                if(chain != null && hitEntity != chain.getOwner()) {
+                    chain.setVictim(hitEntity);
+                }
+                markedForDiscard = true;
+            }
+            if (this.isRemoved()) {
+                break;
+            }
         }
     }
 

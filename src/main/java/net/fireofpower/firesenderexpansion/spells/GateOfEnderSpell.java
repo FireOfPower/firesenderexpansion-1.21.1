@@ -1,26 +1,35 @@
 package net.fireofpower.firesenderexpansion.spells;
 
-import io.redspace.ironsspellbooks.api.config.DefaultConfig;
-import io.redspace.ironsspellbooks.api.magic.MagicData;
-import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
-import io.redspace.ironsspellbooks.api.spells.*;
-import io.redspace.ironsspellbooks.api.util.AnimationHolder;
-import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
+import io.redspace.ironsspellbooks.data.MagicData;
+import io.redspace.ironsspellbooks.registries.SchoolRegistry;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.skillcasting.util.RaycastBuilder;
+import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
-import io.redspace.ironsspellbooks.damage.SpellDamageSource;
+import io.redspace.ironsspellbooks.spells.SpellDamageSource;
+import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import net.fireofpower.firesenderexpansion.Config;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.GateOfEnder.GatePortal;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.UnstableWeaponEntity;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.claymore.UnstableSummonedClaymoreEntity;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapier.UnstableSummonedRapierEntity;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.sword.UnstableSummonedSwordEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -95,31 +104,34 @@ public class GateOfEnderSpell extends AbstractSpell {
             if (playerMagicData.getAdditionalCastData() instanceof TargetEntityCastData castTargetingData && castTargetingData.getTarget((ServerLevel) level) != null) {
                 //targeted function
                 LivingEntity targeted = castTargetingData.getTarget(level.getServer().getLevel(level.dimension()));
-                int swords = getNumSwords(spellLevel,entity);
-                assert targeted != null;
-                for (int i = 0; i < swords / 2; i++) {
-                    shootTargetedSword(level,spellLevel,entity,targeted, 5 + i);
+                if(targeted != null){
+                    int swords = getNumSwords(spellLevel,entity);
+                    for (int i = 0; i < swords / 2; i++) {
+                        shootTargetedSword(level, spellLevel, entity, targeted, 2 + i);
+                    }
                 }
             }else {
-                if(entity.isCrouching() && Config.ALLOW_SWORD_HAIL.get()){
-                    //hail function
-                    int swords = getNumSwords(spellLevel,entity);
-                    for (int i = 0; i < swords; i++) {
-                        this.shootHailSword(level, spellLevel, entity);
-                    }
-                }else {
-                    //normal function
-                    int swords = getNumSwords(spellLevel, entity);
-                    for (int i = 0; i < swords; i++) {
-                        this.shootRandomSword(level, spellLevel, entity, 5 + i);
-                    }
+                //normal function
+                int swords = getNumSwords(spellLevel, entity);
+                //check for vague target (not targeted cast but looking at entity)
+                var hitResult = RaycastBuilder.begin(level, entity)
+                        .range(64)
+                        .checkForBlocks(true)
+                        .bbInflation(.15f)
+                        .build();
+                Entity vagueTarget = null;
+                if (hitResult.getType() == HitResult.Type.ENTITY) {
+                    vagueTarget = ((EntityHitResult) hitResult).getEntity();
+                }
+                for (int i = 0; i < swords; i++) {
+                    this.shootRandomSword(level, spellLevel, entity, vagueTarget,2 + i);
                 }
             }
         }
     }
 
     public void shootTargetedSword(Level world, int spellLevel, LivingEntity caster, LivingEntity targeted, int delay){
-        assert targeted != null;
+        //calculate spawning coordinates
         float radius = 3;
         if(targeted.getBbWidth() < targeted.getBbHeight()){
             radius += targeted.getBbHeight();
@@ -128,18 +140,22 @@ public class GateOfEnderSpell extends AbstractSpell {
         }
         double angle = Math.random() * 2 * Math.PI; //0-360
         Vec3 spawnPos = targeted.position().add(Math.cos(angle) * radius, Math.random() * radius ,Math.sin(angle) * radius);
+        //instantiate the Gate
         GatePortal gate = new GatePortal(world,caster, delay);
         gate.setPos(spawnPos);
         Vec3 lookAngle = targeted.position().add(0,targeted.getBbHeight()/2,0).subtract(spawnPos);
         float xRot = ((float)(Mth.atan2(lookAngle.horizontalDistance(), lookAngle.y) * (180F / Math.PI)) - 90.0F);
         float yRot = ((float)(Mth.atan2(lookAngle.z, lookAngle.x) * (180F / Math.PI)) - 90);
-        gate.setDamage(this.getDamage(spellLevel, caster) / 2);
+        //Set the weapon up
+        gate.setGateItem(getPrimedWeapon(world,caster,gate,getDamage(spellLevel, caster)/2));
+        gate.setLifetime(20);
         world.addFreshEntity(gate);
         gate.setXRot(Mth.wrapDegrees(xRot));
         gate.setYRot(Mth.wrapDegrees(yRot));
     }
 
-    public void shootRandomSword(Level world, int spellLevel, LivingEntity entity, int delay) {
+    public void shootRandomSword(Level world, int spellLevel, LivingEntity entity, @Nullable Entity vagueTarget, int delay) {
+        //Calculating spawn position
         double degree = Math.random() * Math.PI * 1.5 - Math.PI * 0.25;
         double radius = Math.random() * 3 + 1;
         radius *= getRadius(spellLevel,entity) / 3;
@@ -150,38 +166,42 @@ public class GateOfEnderSpell extends AbstractSpell {
         double cosTheta = Math.cos(Math.toRadians(entity.getXRot()));
         double sinTheta = Math.sin(Math.toRadians(entity.getXRot()));
         Vec3 origin = entity.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
+        //Making the gate
         GatePortal gate = new GatePortal(world,entity, delay);
         gate.setPos(origin);
-        Vec3 lookAngle = entity.getLookAngle();
+        Vec3 lookAngle;
+        //check for a vague target and point at it if it exists
+        if(vagueTarget == null) {
+            lookAngle = entity.getLookAngle();
+        }else{
+            lookAngle = vagueTarget.position().add(0,vagueTarget.getBbHeight()/2,0).subtract(origin);
+        }
         float xRot = ((float)(Mth.atan2(lookAngle.horizontalDistance(), lookAngle.y) * (180F / Math.PI)) - 90.0F);
         float yRot = ((float)(Mth.atan2(lookAngle.z, lookAngle.x) * (180F / Math.PI)) - 90);
-        gate.setDamage(this.getDamage(spellLevel,entity));
+
+        gate.setGateItem(getPrimedWeapon(world,entity,gate,getDamage(spellLevel,entity)));
+        gate.setLifetime(20);
         world.addFreshEntity(gate);
         gate.setXRot(Mth.wrapDegrees(xRot));
         gate.setYRot(Mth.wrapDegrees(yRot));
     }
 
-    public void shootHailSword(Level world, int spellLevel, LivingEntity entity) {
-        double degree = Math.random() * Math.PI * 1.5 - Math.PI * 0.25;
-        double radius = Math.random() * 3 + 1;
-        radius *= getRadius(spellLevel,entity) / 3;
-        double xOffset = Math.cos(degree) * radius;
-        double yOffset = Math.sin(degree) * radius + 4;
-        double cosPsi = Math.cos(Math.toRadians(entity.getYRot()));
-        double sinPsi = Math.sin(Math.toRadians(entity.getYRot()));
-        double cosTheta = Math.cos(Math.toRadians(-90));
-        double sinTheta = Math.sin(Math.toRadians(-90));
-        Vec3 origin = entity.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta + 1,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
-        GatePortal gate = new GatePortal(world,entity, 5);
-        gate.setPos(origin);
-        Vec3 lookAngle = new Vec3(0,1,0);
-        float xRot = ((float)(Mth.atan2(lookAngle.horizontalDistance(), lookAngle.y) * (180F / Math.PI)) - 90.0F);
-        float yRot = ((float)(Mth.atan2(lookAngle.z, lookAngle.x) * (180F / Math.PI)) - 90);
-        gate.setDamage(this.getDamage(spellLevel,entity));
-        gate.swordHoming = true;
-        world.addFreshEntity(gate);
-        gate.setXRot(Mth.wrapDegrees(xRot));
-        gate.setYRot(Mth.wrapDegrees(yRot));
+    private UnstableWeaponEntity getPrimedWeapon(Level world, LivingEntity caster, GatePortal gate, float damage){
+        UnstableWeaponEntity weapon;
+        double choice = Math.random() * 3;
+        if(choice < 1){
+            weapon = new UnstableSummonedSwordEntity(world, caster);
+        }else if (choice < 2){
+            weapon = new UnstableSummonedRapierEntity(world, caster);
+        }else{
+            weapon = new UnstableSummonedClaymoreEntity(world, caster);
+        }
+        gate.setPos(gate.position().subtract(0.0,gate.getBbHeight()/2,0.0));
+        weapon.setPos(gate.position().add(0,weapon.getBbHeight()/2,0));
+        weapon.setDamage(damage);
+        weapon.setSpeed(0.01f);
+        weapon.shoot(gate.getLookAngle());
+        return weapon;
     }
 
     private float getDamage(int spellLevel, LivingEntity entity) {

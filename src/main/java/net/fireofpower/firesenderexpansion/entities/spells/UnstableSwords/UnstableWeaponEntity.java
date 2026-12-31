@@ -1,6 +1,6 @@
 package net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords;
 
-import io.redspace.ironsspellbooks.api.util.Utils;
+import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
@@ -112,18 +112,6 @@ public abstract class UnstableWeaponEntity extends AbstractMagicProjectile imple
     @Override
     public void addAdditionalSaveData(CompoundTag compoundTag) {
         super.addAdditionalSaveData(compoundTag);
-    }
-
-    public static AttributeSupplier.Builder prepareAttributes() {
-        return LivingEntity.createLivingAttributes()
-                .add(Attributes.ATTACK_KNOCKBACK, 1.0)
-                .add(Attributes.ATTACK_DAMAGE, 5.0)
-                .add(Attributes.MAX_HEALTH, 20.0)
-                .add(Attributes.FOLLOW_RANGE, 40.0)
-                .add(Attributes.FLYING_SPEED, 1)
-                .add(Attributes.ENTITY_INTERACTION_RANGE, 4)
-                .add(Attributes.MOVEMENT_SPEED, .2);
-
     }
 
     @Override

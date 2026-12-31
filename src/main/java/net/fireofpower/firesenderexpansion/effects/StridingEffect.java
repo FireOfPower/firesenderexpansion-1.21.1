@@ -1,6 +1,6 @@
 package net.fireofpower.firesenderexpansion.effects;
 
-import io.redspace.ironsspellbooks.api.events.SpellTeleportEvent;
+import io.redspace.ironsspellbooks.events.SpellTeleportEvent;
 import io.redspace.ironsspellbooks.effect.MagicMobEffect;
 import net.fireofpower.firesenderexpansion.registries.EffectRegistry;
 import net.fireofpower.firesenderexpansion.registries.SpellRegistries;
@@ -44,7 +44,7 @@ public class StridingEffect extends MagicMobEffect {
                 RecordedPosition data = recordedPositions.get(pLivingEntity.getUUID());
                 if (pLivingEntity.level().dimension().equals(data.dimension)) {
                     NeoForge.EVENT_BUS.post(new SpellTeleportEvent(SpellRegistries.SCINTILLATING_STRIDE.get(), pLivingEntity, pLivingEntity.position().x, pLivingEntity.position().y, pLivingEntity.position().z));
-                    io.redspace.ironsspellbooks.api.util.Utils.handleSpellTeleport(SpellRegistries.SCINTILLATING_STRIDE.get(), pLivingEntity, data.position);
+                    io.redspace.ironsspellbooks.util.Utils.handleSpellTeleport(SpellRegistries.SCINTILLATING_STRIDE.get(), pLivingEntity, data.position);
                     if (event.getEntity() instanceof ServerPlayer serverPlayer) {
                         serverPlayer.hurtMarked = true;
                         serverPlayer.setDeltaMovement(0, 0, 0);

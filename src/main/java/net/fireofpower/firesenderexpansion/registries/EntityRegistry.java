@@ -15,6 +15,7 @@ import net.fireofpower.firesenderexpansion.entities.spells.MagicShulkerBullet;
 import net.fireofpower.firesenderexpansion.entities.spells.ObsidianRod.ObsidianRod;
 import net.fireofpower.firesenderexpansion.entities.spells.TeleportAoe;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.claymore.UnstableSummonedClaymoreEntity;
+import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.javelin.UnstableSummonedJavelinEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapier.UnstableSummonedRapierEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.sword.UnstableSummonedSwordEntity;
 import net.minecraft.core.registries.Registries;
@@ -81,6 +82,12 @@ public class EntityRegistry {
                     .sized(.6f, .6f)
                     .clientTrackingRange(64)
                     .build(ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "unstable_summoned_claymore").toString()));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<UnstableSummonedJavelinEntity>> UNSTABLE_SUMMONED_JAVELIN =
+            ENTITIES.register("unstable_summoned_javelin", (e) -> EntityType.Builder.<UnstableSummonedJavelinEntity>of(UnstableSummonedJavelinEntity::new, MobCategory.MISC)
+                    .sized(.6f, .6f)
+                    .clientTrackingRange(64)
+                    .build(ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "unstable_summoned_javelin").toString()));
 
     public static final DeferredHolder<EntityType<?>, EntityType<GatePortal>> GATE_PORTAL =
             ENTITIES.register("gate_portal", (e) -> EntityType.Builder.<GatePortal>of(GatePortal::new, MobCategory.MISC)
