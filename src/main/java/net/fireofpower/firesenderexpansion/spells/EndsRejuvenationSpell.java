@@ -2,7 +2,9 @@ package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.recast.RecastConfig;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
 import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
@@ -19,6 +21,7 @@ import net.fireofpower.firesenderexpansion.entities.spells.MagicEndCrystal.Magic
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
@@ -102,5 +105,20 @@ public class EndsRejuvenationSpell extends AbstractSpell {
     @Override
     public DefaultConfig getDefaultConfig() {
         return defaultConfig;
+    }
+
+    @Override
+    public AnimationHolder provideCastStartAnimation(CastContext castContext) {
+        return SpellAnimations.TOUCH_GROUND_ANIMATION;
+    }
+
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        return Optional.of(PlayableSound.standard(SoundEvents.AMETHYST_BLOCK_CHIME));
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return Optional.of(PlayableSound.standard(SoundEvents.ENDER_DRAGON_FLAP));
     }
 }

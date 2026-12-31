@@ -2,6 +2,7 @@ package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
+import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.recast.RecastConfig;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
@@ -90,5 +91,10 @@ public class ChainGrappleSpell extends AbstractSpell {
         super.buildContextComponents(castContext);
         castContext.set(SkillcastingComponentTypes.CAST_RANGE, getSpellPower(castContext) * 25);
         castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, castContext.getSkillLevel() * 5 + (int)(getSpellPower(castContext)) * 3);
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return Optional.of(PlayableSound.standard(SoundRegistry.CHARGE_CHAINS));
     }
 }

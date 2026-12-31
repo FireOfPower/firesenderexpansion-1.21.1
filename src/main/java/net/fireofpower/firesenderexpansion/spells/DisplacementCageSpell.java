@@ -2,7 +2,9 @@ package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
 import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
@@ -11,13 +13,16 @@ import io.redspace.skillcasting.util.RaycastBuilder;
 import io.redspace.skillcasting.util.SkillcastingUtils;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.TeleportAoe;
+import net.fireofpower.firesenderexpansion.registries.SoundRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Optional;
 
 public class DisplacementCageSpell extends AbstractSpell {
 
@@ -97,5 +102,20 @@ public class DisplacementCageSpell extends AbstractSpell {
         castContext.set(SkillcastingComponentTypes.CAST_RANGE, 32f);
         castContext.set(SkillcastingComponentTypes.CAST_RADIUS, 6f);
         castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, (int)(getSpellPower(castContext)) * 10);
+    }
+
+    @Override
+    public AnimationHolder provideCastStartAnimation(CastContext castContext) {
+        return SpellAnimations.ANIMATION_CHARGED_CAST;
+    }
+
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        return PlayableSound.standard(SoundRegistry.DISPLACEMENT_CAGE_SPELL_CAST).toOpt();
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return PlayableSound.standard(io.redspace.ironsspellbooks.registries.SoundRegistry.ENDER_CAST).toOpt();
     }
 }

@@ -2,7 +2,9 @@ package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.component.TargetedEntitiesData;
 import io.redspace.skillcasting.recast.RecastConfig;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
@@ -15,9 +17,11 @@ import net.acetheeldritchking.aces_spell_utils.utils.TrailHandler;
 import net.acetheeldritchking.aces_spell_utils.vfx.trail.TrailConfig;
 import net.fireofpower.firesenderexpansion.entities.spells.BinaryStars.NovaStar.NovaStarEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.BinaryStars.ObsidianStar.ObsidianStarEntity;
+import net.fireofpower.firesenderexpansion.registries.SoundRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
@@ -136,5 +140,10 @@ public class BinaryStarsSpell extends AbstractSpell {
                 }
             }
         }
+    }
+
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        return PlayableSound.standard(SoundRegistry.BINARY_STARS_SPELL_CAST).toOpt();
     }
 }

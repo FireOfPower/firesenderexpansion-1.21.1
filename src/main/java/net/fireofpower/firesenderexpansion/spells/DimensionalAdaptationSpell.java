@@ -3,7 +3,10 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
 import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
@@ -104,5 +107,15 @@ public class DimensionalAdaptationSpell extends AbstractSpell {
         Item guide = ItemRegistry.ENDCHIRIDION.get();
         //return player.getMainHandItem().is(guide);
         return player.getInventory().contains(guide.getDefaultInstance()) || net.fireofpower.firesenderexpansion.util.Utils.hasCurio(player,guide);
+    }
+
+    @Override
+    public AnimationHolder provideCastFinishAnimation(CastContext castContext) {
+        return SpellAnimations.SELF_CAST_ANIMATION;
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return PlayableSound.standard(SoundEvents.ENDERMAN_AMBIENT).toOpt();
     }
 }

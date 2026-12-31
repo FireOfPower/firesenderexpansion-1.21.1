@@ -3,6 +3,7 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
+import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import io.redspace.ironsspellbooks.spells.*;
 import io.redspace.ironsspellbooks.spells.holy.DivineSmiteSpell;
 import io.redspace.skillcasting.cast.*;
@@ -152,5 +153,20 @@ public class DragonsFurySpell extends AbstractSpell {
             return damage + plus;
         }
         return "" + getSpellPower(context);
+    }
+
+    @Override
+    public AnimationHolder provideCastStartAnimation(CastContext castContext) {
+        return SpellAnimations.OVERHEAD_MELEE_SWING_ANIMATION;
+    }
+
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        return PlayableSound.standard(SoundRegistry.DIVINE_SMITE_WINDUP).toOpt();
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return PlayableSound.standard(SoundEvents.ENDER_DRAGON_GROWL).toOpt();
     }
 }

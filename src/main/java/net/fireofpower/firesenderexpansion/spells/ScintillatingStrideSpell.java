@@ -5,6 +5,7 @@ import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
 import io.redspace.ironsspellbooks.spells.*;
 import io.redspace.ironsspellbooks.spells.fire.BurningDashSpell;
+import io.redspace.skillcasting.animation.AnimationHolder;
 import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.component.ComponentType;
 import io.redspace.skillcasting.recast.RecastConfig;
@@ -146,6 +147,16 @@ public class ScintillatingStrideSpell extends AbstractSpell {
                     });
                 living.removeEffect(EffectRegistry.STRIDING_EFFECT);
             }
+        }
+    }
+
+    //On First Cast
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        if(castContext.getSkillcastingData().recasts().hasRecast(this)) {
+            return Optional.of(PlayableSound.standard(SoundEvents.FIREWORK_ROCKET_SHOOT));
+        }else{
+            return Optional.of(PlayableSound.standard(SoundEvents.FIREWORK_ROCKET_SHOOT));
         }
     }
 }

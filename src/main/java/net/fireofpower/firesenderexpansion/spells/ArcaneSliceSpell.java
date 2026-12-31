@@ -4,7 +4,10 @@ import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.ironsspellbooks.registries.SoundRegistry;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
 import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
@@ -19,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Optional;
 
 public class ArcaneSliceSpell extends AbstractSpell {
 
@@ -100,5 +104,15 @@ public class ArcaneSliceSpell extends AbstractSpell {
             }
             DamageSources.applyDamage(targeted,context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f),this.getDamageSource(context,true));
         }
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return PlayableSound.standard(SoundRegistry.ECHOING_STRIKE).toOpt();
+    }
+
+    @Override
+    public AnimationHolder provideCastFinishAnimation(CastContext castContext) {
+        return SpellAnimations.ONE_HANDED_HORIZONTAL_SWING_ANIMATION;
     }
 }

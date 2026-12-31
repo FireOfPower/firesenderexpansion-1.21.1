@@ -104,4 +104,19 @@ public class InfiniteVoidSpell extends AbstractSpell {
     public boolean allowLooting() {
         return false;
     }
+
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        return Optional.of(PlayableSound.standard(SoundEvents.BEACON_ACTIVATE));
+    }
+
+    @Override
+    public Optional<PlayableSound> provideOnCastSound(CastContext castContext) {
+        return Optional.of(PlayableSound.standard(SoundRegistry.BLACK_HOLE_CAST));
+    }
+
+    @Override
+    public AnimationHolder provideCastStartAnimation(CastContext castContext) {
+        return FEESpellAnimations.ANIMATION_INFINITE_VOID_CAST;
+    }
 }

@@ -5,6 +5,7 @@ import io.redspace.ironsspellbooks.registries.SchoolRegistry;
 import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
 import io.redspace.ironsspellbooks.util.Utils;
+import io.redspace.skillcasting.skill.PlayableSound;
 import net.fireofpower.firesenderexpansion.entities.spells.ObsidianRod.ObsidianRod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -14,6 +15,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
+import java.util.Optional;
 
 public class ObsidianRodSpell extends AbstractSpell {
     @Override
@@ -76,5 +78,10 @@ public class ObsidianRodSpell extends AbstractSpell {
     @Override
     public CastType getCastType() {
         return CastType.CONTINUOUS;
+    }
+
+    @Override
+    public Optional<PlayableSound> provideCastStartSound(CastContext castContext) {
+        return Optional.of(PlayableSound.standard(SoundEvents.ZOMBIE_VILLAGER_CURE));
     }
 }
