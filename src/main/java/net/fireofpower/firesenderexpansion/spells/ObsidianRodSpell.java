@@ -1,34 +1,25 @@
 package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
-import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
 import io.redspace.ironsspellbooks.util.Utils;
-import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.ObsidianRod.ObsidianRod;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Optional;
 
 public class ObsidianRodSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "obsidian_rod");
-
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(getEffectLength(spellLevel,caster), 1))
+                Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0), 1))
         );
     }
 
@@ -49,48 +40,32 @@ public class ObsidianRodSpell extends AbstractSpell {
     }
 
     @Override
-    public int getCastTime(int spellLevel) {
-        return this.castTime + 5 * spellLevel;
+    public int provideCastTimeTicks(CastContext context) {
+        return this.castTime + 5 * context.getSkillLevel();
     }
 
     @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
-    }
+    public void onCast(ServerLevel level, CastContext context) {}
 
     @Override
-    public void onServerCastTick(Level level, int spellLevel, LivingEntity entity, @Nullable MagicData playerMagicData) {
-        if (playerMagicData != null && (playerMagicData.getCastDurationRemaining() + 1) % 5 == 0) {
-            this.shootObsidianRod(level, spellLevel, entity);
+    public void onServerCastTick(CastContext context) {
+        if ((context.getSkillcastingData().getActiveCast().remainingTicks(context.level().getGameTime()) - 1) % 5 == 0) {
+            ObsidianRod rod = new ObsidianRod(context.level(), context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0));
+            rod.setPos(context.position());
+            rod.setDamage(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f));
+            context.level().playSound((Player)null, context.position().x, context.position().y, context.position().z, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 2.0F, 1.0F);
+            rod.shootFromContext(rod, context);
+            context.level().addFreshEntity(rod);
         }
     }
 
-    public void shootObsidianRod(Level world, int spellLevel, LivingEntity entity) {
-        Vec3 origin = entity.getEyePosition().add(entity.getForward().normalize().scale((double)0.2F));
-        ObsidianRod rod = new ObsidianRod(world, entity, getEffectLength(spellLevel,entity));
-        rod.setPos(origin.subtract((double)0.0F, (double)rod.getBbHeight() - 0.5f, (double)0.0F));
-        rod.shoot(entity.getLookAngle(), 0.05F);
-        rod.setDamage(this.getDamage(spellLevel, entity));
-        world.playSound((Player)null, origin.x, origin.y, origin.z, SoundEvents.TRIDENT_THROW, SoundSource.PLAYERS, 2.0F, 1.0F);
-        world.addFreshEntity(rod);
-    }
-
-    private int getEffectLength(int spellLevel, LivingEntity caster) {
-        return (int) (this.getSpellPower(spellLevel, caster) * 2);
-    }
-
-    private float getDamage(int spellLevel, LivingEntity caster) {
-        return this.getSpellPower(spellLevel, caster) * 0.01F;
-    }
-
     @Override
-    public Optional<SoundEvent> getCastStartSound() {
-        return Optional.of(SoundEvents.ZOMBIE_VILLAGER_CURE);
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        // Replaces getDamage
+        castContext.set(SkillcastingComponentTypes.DAMAGE, 1f);
+        // Replaces getRadius
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, (int) (this.getSpellPower(castContext) * 2));
     }
 
     @Override

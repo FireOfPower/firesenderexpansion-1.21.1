@@ -6,7 +6,6 @@ import com.google.common.collect.Multimap;
 import io.redspace.ironsspellbooks.registries.AttributeRegistry;
 import io.redspace.ironsspellbooks.compat.Curios;
 import io.redspace.ironsspellbooks.item.curios.SimpleDescriptiveCurio;
-import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -14,7 +13,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.TooltipFlag;
 import top.theillusivec4.curios.api.SlotContext;
 
@@ -23,8 +21,8 @@ import java.util.List;
 public class CrystalHeartCurio extends SimpleDescriptiveCurio {
     private static final Component description = Component.translatable("item.firesenderexpansion.crystal_heart.desc").withStyle(ChatFormatting.DARK_PURPLE);
 
-    public CrystalHeartCurio() {
-        super(ItemPropertiesHelper.equipment().rarity(Rarity.EPIC).stacksTo(1), Curios.RING_SLOT);
+    public CrystalHeartCurio(Properties properties) {
+        super(properties, Curios.RING_SLOT);
     }
 
     @Override

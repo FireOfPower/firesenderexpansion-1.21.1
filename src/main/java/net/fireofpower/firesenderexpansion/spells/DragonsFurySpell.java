@@ -3,7 +3,11 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.ironsspellbooks.spells.holy.DivineSmiteSpell;
+import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.skillcasting.animation.AnimationHolder;
 import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
@@ -41,7 +45,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class DragonsFurySpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "dragons_fury");
 
     private final DefaultConfig defaultConfig = new DefaultConfig()
             .setMaxLevel(7)
@@ -51,10 +54,10 @@ public class DragonsFurySpell extends AbstractSpell {
             .build();
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.irons_spellbooks.damage", getDamageText(spellLevel,caster)),
-                Component.translatable("ui.firesenderexpansion.force", Utils.stringTruncation(getForce(spellLevel,caster),1))
+                Component.translatable("ui.irons_spellbooks.damage", getDamageText(context)),
+                Component.translatable("ui.firesenderexpansion.force", Utils.stringTruncation(getForce(context),1))
         );
     }
 
@@ -67,21 +70,6 @@ public class DragonsFurySpell extends AbstractSpell {
     }
 
     @Override
-    public AnimationHolder getCastStartAnimation() {
-        return SpellAnimations.OVERHEAD_MELEE_SWING_ANIMATION;
-    }
-
-    @Override
-    public AnimationHolder getCastFinishAnimation() {
-        return AnimationHolder.pass();
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
     public DefaultConfig getDefaultConfig() {
         return defaultConfig;
     }
@@ -91,18 +79,21 @@ public class DragonsFurySpell extends AbstractSpell {
         return CastType.LONG;
     }
 
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
+    public void onCast(ServerLevel level, CastContext context) {
+        Entity caster = context.entityOwner();
+        Vec3 forward = context.direction();
+        Vec3 eyePos = context.position(PositionAnchor.CASTING_POSITION);
         float radius = 5f;
         float range = 1.7f;
-        Vec3 smiteLocation = Utils.raycastForBlock(entity.level(), entity.getEyePosition(), entity.getEyePosition().add(entity.getForward().multiply(range, 0, range)), ClipContext.Fluid.NONE).getLocation();
-        Vec3 particleLocation = entity.level().clip(new ClipContext(smiteLocation, smiteLocation.add(0, -2, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty())).getLocation().add(0, 0.1, 0);
-        MagicManager.spawnParticles(entity.level(), new BlastwaveParticleOptions(SchoolRegistry.ENDER.get().getTargetingColor(), radius),particleLocation.x, particleLocation.y, particleLocation.z, 1, 0, 0, 0, 0, true);
-        var entities = entity.level().getEntities(entity, AABB.ofSize(smiteLocation, radius * 2, radius * 4, radius * 2));
-        var damageSource = this.getDamageSource(entity);
+        Vec3 smiteLocation = Utils.raycastForBlock(context.level(), eyePos, eyePos.add(forward.multiply(range, 0, range)), ClipContext.Fluid.NONE).getLocation();
+        Vec3 particleLocation = context.level().clip(new ClipContext(smiteLocation, smiteLocation.add(0, -2, 0), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, CollisionContext.empty())).getLocation().add(0, 0.1, 0);
+        MagicManager.spawnParticles(context.level(), new BlastwaveParticleOptions(SchoolRegistry.ENDER.get().getTargetingColor(), radius),particleLocation.x, particleLocation.y, particleLocation.z, 1, 0, 0, 0, 0, true);
+        var entities = context.level().getEntities(caster, AABB.ofSize(smiteLocation, radius * 2, radius * 4, radius * 2));
+        var damageSource = this.getDamageSource(context,true);
 
         EarthquakeAoe aoe = new EarthquakeAoe(level);
         aoe.moveTo(smiteLocation);
-        aoe.setOwner(entity);
+        aoe.setOwner(caster);
         aoe.setCircular();
         aoe.setRadius(6);
         aoe.setDuration(20);
@@ -111,19 +102,18 @@ public class DragonsFurySpell extends AbstractSpell {
         level.addFreshEntity(aoe);
 
         for (Entity targetEntity : entities) {
-            if (targetEntity instanceof LivingEntity && targetEntity.isPickable() && Utils.hasLineOfSight(entity.level(), smiteLocation.add(0, 1, 0), targetEntity.getBoundingBox().getCenter(), true)) {
-                if (DamageSources.applyDamage(targetEntity, getDamage(spellLevel, entity), damageSource)) {
-                    handleKnockback(entity,(LivingEntity) targetEntity,spellLevel);
-                    EnchantmentHelper.doPostAttackEffects((ServerLevel) entity.level(), targetEntity, damageSource);
+            if (targetEntity instanceof LivingEntity living && targetEntity.isPickable() && Utils.hasLineOfSight(context.level(), smiteLocation.add(0, 1, 0), targetEntity.getBoundingBox().getCenter(), true)) {
+                if (DamageSources.applyDamage(targetEntity, context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f), damageSource)) {
+                    handleKnockback(context, living);
+                    EnchantmentHelper.doPostAttackEffects((ServerLevel) context.level(), targetEntity, damageSource);
                 }
             }
         }
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
-    public void handleKnockback(LivingEntity entity, LivingEntity targetEntity, int spellLevel){
-        Vec3 angleVector = entity.position().subtract(targetEntity.position()).normalize();
-        var vec = angleVector.multiply(2, 1, 2).normalize().scale(-1 * getForce(spellLevel,entity));
+    public void handleKnockback(CastContext context, LivingEntity targetEntity){
+        Vec3 angleVector = context.position().subtract(targetEntity.position()).normalize();
+        var vec = angleVector.multiply(2, 1, 2).normalize().scale(-1 * getForce(context));
         if(targetEntity instanceof ServerPlayer serverPlayer){
             serverPlayer.hurtMarked = true;
         }
@@ -131,45 +121,36 @@ public class DragonsFurySpell extends AbstractSpell {
         targetEntity.setDeltaMovement(targetEntity.getDeltaMovement().add(vec));
         targetEntity.addEffect(new MobEffectInstance(MobEffectRegistry.AIRBORNE, 60, 1));
         Vec3 particleLocation = targetEntity.position();
-        MagicManager.spawnParticles(entity.level(), ParticleHelper.UNSTABLE_ENDER, particleLocation.x, particleLocation.y + targetEntity.getBbHeight() / 2, particleLocation.z, 50, 0, 0, 0, 0.2, false);
+        MagicManager.spawnParticles(context.level(), ParticleHelper.UNSTABLE_ENDER, particleLocation.x, particleLocation.y + targetEntity.getBbHeight() / 2, particleLocation.z, 50, 0, 0, 0, 0.2, false);
     }
 
     @Override
-    public int getEffectiveCastTime(int spellLevel, @Nullable LivingEntity entity) {
-        //due to melee animation timing, we do not want cast time attribute to affect this spell
-        return getCastTime(spellLevel);
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.DAMAGE, getSpellPower(castContext)/4 + getAdditionalDamage(castContext.entityOwner()));
     }
 
-    private float getDamage(int spellLevel, LivingEntity entity) {
-        return getSpellPower(spellLevel, entity)/4 + getAdditionalDamage(entity);
+    private float getForce(CastContext context) {
+        return 1 + getSpellPower(context) * 0.01f;
     }
 
-    private float getForce(int spellLevel, LivingEntity entity) {
-        return 1 + getSpellPower(spellLevel, entity) * 0.01f;
-    }
-
-    @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundEvents.ENDER_DRAGON_AMBIENT);
-    }
-
-    private float getAdditionalDamage(LivingEntity entity) {
-        if (entity == null) {
+    private float getAdditionalDamage(Entity entity) {
+        if (!(entity instanceof LivingEntity)) {
             return 0;
         }
-        return Utils.getWeaponDamage(entity);
+        return Utils.getWeaponDamage((LivingEntity) entity);
     }
 
-    private String getDamageText(int spellLevel, LivingEntity entity) {
-        if (entity != null) {
-            float weaponDamage = getAdditionalDamage(entity);
+    private String getDamageText(CastContext context) {
+        if (context.entityOwner() != null) {
+            float weaponDamage = getAdditionalDamage(context.entityOwner());
             String plus = "";
             if (weaponDamage > 0) {
                 plus = String.format(" (+%s)", Utils.stringTruncation(weaponDamage, 1));
             }
-            String damage = Utils.stringTruncation(getDamage(spellLevel, entity), 1);
+            String damage = Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f), 1);
             return damage + plus;
         }
-        return "" + getSpellPower(spellLevel, entity);
+        return "" + getSpellPower(context);
     }
 }

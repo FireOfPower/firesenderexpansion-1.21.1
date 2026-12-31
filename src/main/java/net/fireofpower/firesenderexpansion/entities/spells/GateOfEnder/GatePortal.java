@@ -31,6 +31,7 @@ import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.constant.DefaultAnimations;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
+import javax.annotation.Nullable;
 import java.util.Optional;
 
 public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
@@ -39,7 +40,7 @@ public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
     private Entity gateItem;
     private static final EntityDataAccessor<Integer> DURATION = SynchedEntityData.defineId(GatePortal.class, EntityDataSerializers.INT);
 
-    public GatePortal(Level level, LivingEntity shooter, int delay) {
+    public GatePortal(Level level, @Nullable Entity shooter, int delay) {
         this((EntityType) EntityRegistry.GATE_PORTAL.get(), level);
         this.setOwner(shooter);
         this.setNoGravity(true);
@@ -64,7 +65,7 @@ public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
             gateItem.setXRot(getXRot());
             gateItem.setYRot(getYRot());
             weapon.setSpeed(0.01f);
-            weapon.shoot(getLookAngle());
+            weapon.shoot(getLookAngle(),weapon.getSpeed());
             level().addFreshEntity(gateItem);
         }
         //particles
@@ -117,14 +118,8 @@ public class GatePortal extends AbstractMagicProjectile implements GeoEntity {
 
     }
 
-    @Override
     public float getSpeed() {
         return speed;
-    }
-
-    @Override
-    public Optional<Holder<SoundEvent>> getImpactSound() {
-        return Optional.empty();
     }
 
     private final AnimationController<GatePortal> animationController = new AnimationController<>(this, "controller", 0, this::predicate);

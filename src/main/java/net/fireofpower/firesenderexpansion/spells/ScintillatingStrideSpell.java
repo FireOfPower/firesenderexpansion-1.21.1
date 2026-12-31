@@ -3,7 +3,12 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.component.ComponentType;
+import io.redspace.skillcasting.recast.RecastConfig;
+import io.redspace.skillcasting.recast.RecastResult;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.capabilities.magic.*;
 import io.redspace.ironsspellbooks.damage.DamageSources;
@@ -11,6 +16,7 @@ import io.redspace.ironsspellbooks.spells.SpellDamageSource;
 import io.redspace.ironsspellbooks.particle.BlastwaveParticleOptions;
 import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
+import net.fireofpower.firesenderexpansion.damage.ScintillatingDamageSource;
 import net.fireofpower.firesenderexpansion.registries.EffectRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -30,9 +36,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 public class ScintillatingStrideSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "scintillating_stride");
 
     private final DefaultConfig defaultConfig = new DefaultConfig()
             .setMaxLevel(10)
@@ -42,11 +48,11 @@ public class ScintillatingStrideSpell extends AbstractSpell {
             .build();
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getDamage(spellLevel,caster), 1)),
-                Component.translatable("ui.firesenderexpansion.force", Utils.stringTruncation(getForce(spellLevel,caster),1)),
-                Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(getRadius(spellLevel,caster),1))
+                Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,-1f), 1)),
+                Component.translatable("ui.firesenderexpansion.force", Utils.stringTruncation(getForce(context),1)),
+                Component.translatable("ui.irons_spellbooks.radius", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,-1f),1))
         );
     }
 
@@ -60,11 +66,6 @@ public class ScintillatingStrideSpell extends AbstractSpell {
     }
 
     @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
     public DefaultConfig getDefaultConfig() {
         return defaultConfig;
     }
@@ -75,30 +76,21 @@ public class ScintillatingStrideSpell extends AbstractSpell {
     }
 
     @Override
-    public SpellDamageSource getDamageSource(Entity projectile, Entity attacker) {
-        return super.getDamageSource(projectile, attacker);
+    public Optional<RecastConfig> provideRecastConfig(CastContext castContext) {
+        return Optional.of(new RecastConfig(2, 100));
+    }
+
+    private float getForce(CastContext castContext) {
+        return 1 + getSpellPower(castContext) * 0.02f;
     }
 
     @Override
-    public int getRecastCount(int spellLevel, @Nullable LivingEntity entity) {
-        return 2;
-    }
-
-    @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundEvents.FIREWORK_ROCKET_LAUNCH);
-    }
-
-    private float getDamage(int spellLevel, LivingEntity caster) {
-        return this.getSpellPower(spellLevel, caster) * 0.5F + 5;
-    }
-
-    private float getForce(int spellLevel, LivingEntity entity) {
-        return 1 + getSpellPower(spellLevel, entity) * 0.02f;
-    }
-
-    private float getRadius(int spellLevel, LivingEntity entity){
-        return Math.clamp(getSpellPower(spellLevel,entity) / 10,1,3);
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        // Replaces getDamage
+        castContext.set(SkillcastingComponentTypes.DAMAGE, this.getSpellPower(castContext) * 0.5F + 5);
+        // Replaces getRadius
+        castContext.set(SkillcastingComponentTypes.CAST_RADIUS, Math.clamp(getSpellPower(castContext) / 10,1,3));
     }
 
     private void spawnParticles(LivingEntity entity)
@@ -108,57 +100,46 @@ public class ScintillatingStrideSpell extends AbstractSpell {
     }
 
     @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if (!playerMagicData.getPlayerRecasts().hasRecastForSpell(getSpellId())) {
-            playerMagicData.getPlayerRecasts().addRecast(new RecastInstance(getSpellId(), spellLevel, getRecastCount(spellLevel, entity), 100, castSource, null), playerMagicData);
+    public void onCast(ServerLevel level, CastContext context) {
+        if (context.getSkillcastingData().recasts().hasRecast(this)) {
+            return;
+        }
+        if(context.entityOwner() instanceof LivingEntity entity && !entity.hasEffect(EffectRegistry.STRIDING_EFFECT)){
             entity.hasImpulse = true;
-            Vec3 angleVector = entity.getLookAngle().multiply(3, 1, 3).normalize().add(0, .25, 0).scale(getForce(spellLevel, entity));
-            if (!entity.hasEffect(EffectRegistry.STRIDING_EFFECT)) {
-                playerMagicData.setAdditionalCastData(new ImpulseCastData((float) angleVector.x, (float) angleVector.y, (float) angleVector.z, true));
-                entity.setDeltaMovement(new Vec3(
-                        Mth.lerp(1, entity.getDeltaMovement().x, angleVector.x),
-                        Mth.lerp(1, entity.getDeltaMovement().y, angleVector.y),
-                        Mth.lerp(1, entity.getDeltaMovement().z, angleVector.z)
-                ));
-            }
+            Vec3 angleVector = context.direction()
+                    .multiply(3, 1, 3)
+                    .normalize()
+                    .add(0, .25, 0)
+                    .scale(getForce(context));
+
+            entity.setDeltaMovement(new Vec3(
+                    Mth.lerp(1, entity.getDeltaMovement().x, angleVector.x),
+                    Mth.lerp(1, entity.getDeltaMovement().y, angleVector.y),
+                    Mth.lerp(1, entity.getDeltaMovement().z, angleVector.z)
+            ));
+
             entity.addEffect(new MobEffectInstance(EffectRegistry.STRIDING_EFFECT, 100, 1, false, false, false));
         }
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     @Override
-    public void onRecastFinished(ServerPlayer serverPlayer, RecastInstance recastInstance, RecastResult recastResult, ICastDataSerializable castDataSerializable) {
-        super.onRecastFinished(serverPlayer, recastInstance, recastResult, castDataSerializable);
-        if(recastResult.isSuccess()) {
-            if(serverPlayer.hasEffect(EffectRegistry.STRIDING_EFFECT)){
-            //Pre-return
-            for (int i = 0; i < 20; i++) {
-                spawnParticles(serverPlayer);
-            }
-            MagicManager.spawnParticles(serverPlayer.level(), new BlastwaveParticleOptions(SchoolRegistry.ENDER.get().getTargetingColor(), getRadius(recastInstance.getSpellLevel(), serverPlayer)),
-                    serverPlayer.position().x, serverPlayer.position().y, serverPlayer.position().z, 1, 0, 0, 0, 0, true);
-            serverPlayer.level().playLocalSound(serverPlayer.position().x(), serverPlayer.position().y(), serverPlayer.position().z(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 15f, 1f, true);
+    public void onRecastFinished(CastContext castContext, RecastResult recastResult) {
+        if(recastResult == RecastResult.USED_ALL_RECASTS && castContext.entityOwner() instanceof LivingEntity living) {
+            if(living.hasEffect(EffectRegistry.STRIDING_EFFECT)){
+                //Pre-return
+                for (int i = 0; i < 20; i++) {
+                    spawnParticles(living);
+                }
+                MagicManager.spawnParticles(living.level(), new BlastwaveParticleOptions(SchoolRegistry.ENDER.get().getTargetingColor(), castContext.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,0f)),
+                    castContext.position().x, castContext.position().y, castContext.position().z, 1, 0, 0, 0, 0, true);
+                castContext.level().playLocalSound(castContext.position().x(), castContext.position().y(), castContext.position().z(), SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 15f, 1f, true);
 
-            serverPlayer.level().getEntitiesOfClass(LivingEntity.class, serverPlayer.getBoundingBox().inflate(getRadius(recastInstance.getSpellLevel(), serverPlayer))).stream().forEach(e -> {
-                DamageSources.applyDamage(e, getDamage(recastInstance.getSpellLevel(), serverPlayer), getDamageSource(serverPlayer));
-            });
-                serverPlayer.removeEffect(EffectRegistry.STRIDING_EFFECT);
+            castContext.level().getEntitiesOfClass(LivingEntity.class, net.fireofpower.firesenderexpansion.util.Utils.cubeBoxPos(castContext.position(),castContext.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,0f)))
+                    .stream().forEach(e -> {
+                        DamageSources.applyDamage(e, castContext.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f), new ScintillatingDamageSource(castContext.entityOwner()));
+                    });
+                living.removeEffect(EffectRegistry.STRIDING_EFFECT);
             }
         }
-    }
-
-    @Override
-    public void onClientCast(Level level, int spellLevel, LivingEntity entity, ICastData castData) {
-        if (castData instanceof ImpulseCastData bdcd) {
-            entity.hasImpulse = bdcd.hasImpulse;
-            entity.setDeltaMovement(entity.getDeltaMovement().add(bdcd.x, bdcd.y, bdcd.z));
-        }
-
-        super.onClientCast(level, spellLevel, entity, castData);
-    }
-
-    @Override
-    public ICastDataSerializable getEmptyCastData() {
-        return new ImpulseCastData();
     }
 }

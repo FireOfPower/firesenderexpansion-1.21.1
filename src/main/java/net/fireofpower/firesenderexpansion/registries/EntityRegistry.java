@@ -2,7 +2,6 @@ package net.fireofpower.firesenderexpansion.registries;
 
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.mobs.porphyromancer.Porphyromancer;
-import net.fireofpower.firesenderexpansion.entities.mobs.void_wyrm.VoidWyrm;
 import net.fireofpower.firesenderexpansion.entities.spells.BinaryStars.NovaStar.NovaStarEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.BinaryStars.ObsidianStar.ObsidianStarEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.ChainGrapple.EnderChainHookEntity;
@@ -131,9 +130,9 @@ public class EntityRegistry {
                     .clientTrackingRange(64)
                     .build(ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "ender_chain_hook").toString()));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<VoidWyrm>> VOID_WYRM =
-            ENTITIES.register("void_wyrm", () -> EntityType.Builder.<VoidWyrm>of(VoidWyrm::new, MobCategory.CREATURE)
-                    .sized(4f, 1f)
-                    .clientTrackingRange(64)
-                    .build(ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "void_wyrm").toString()));
+//    public static final DeferredHolder<EntityType<?>, EntityType<VoidWyrm>> VOID_WYRM =
+//            ENTITIES.register("void_wyrm", () -> EntityType.Builder.<VoidWyrm>of(VoidWyrm::new, MobCategory.CREATURE)
+//                    .sized(4f, 1f)
+//                    .clientTrackingRange(64)
+//                    .build(ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "void_wyrm").toString()));
 }

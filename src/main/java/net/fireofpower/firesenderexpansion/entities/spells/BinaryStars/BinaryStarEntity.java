@@ -51,14 +51,8 @@ public class BinaryStarEntity extends AbstractMagicProjectile implements GeoEnti
 
     }
 
-    @Override
     public float getSpeed() {
         return 2F;
-    }
-
-    @Override
-    public Optional<Holder<SoundEvent>> getImpactSound() {
-        return Optional.empty();
     }
 
     //animation stuff
@@ -121,7 +115,7 @@ public class BinaryStarEntity extends AbstractMagicProjectile implements GeoEnti
     @Override
     protected void onHitEntity(EntityHitResult pResult) {
         if(canHitEntity(pResult.getEntity())){
-            DamageSources.applyDamage(pResult.getEntity(), damage, SpellRegistries.BINARY_STARS.get().getDamageSource(this, getOwner()));
+            DamageSources.applyDamage(pResult.getEntity(), damage, SpellRegistries.BINARY_STARS.get().getDamageSource(this));
         }
     }
 

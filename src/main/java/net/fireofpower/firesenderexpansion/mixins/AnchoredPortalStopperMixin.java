@@ -1,7 +1,6 @@
 package net.fireofpower.firesenderexpansion.mixins;
 
 import io.redspace.ironsspellbooks.capabilities.magic.PortalManager;
-import io.redspace.ironsspellbooks.entity.spells.portal.PortalEntity;
 import net.fireofpower.firesenderexpansion.registries.EffectRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
@@ -13,6 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -21,7 +21,7 @@ public class AnchoredPortalStopperMixin {
 
 
     @Inject(method = "canUsePortal*", at = @At("HEAD"), cancellable = true)
-    public void canUsePortal(PortalEntity portalEntity, Entity entity, CallbackInfoReturnable<Boolean> cir) {
+    public void canUsePortal(@Coerce Object o, Entity entity, CallbackInfoReturnable<Boolean> cir) {
         if(entity instanceof LivingEntity living){
             if(living.hasEffect(EffectRegistry.ANCHORED_EFFECT)){
                 cir.setReturnValue(false);

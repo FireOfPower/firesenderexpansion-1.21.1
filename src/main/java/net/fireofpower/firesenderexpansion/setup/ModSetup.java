@@ -8,12 +8,9 @@ import net.neoforged.neoforge.common.NeoForge;
 public class ModSetup {
     public static void setup() {
         IEventBus bus = NeoForge.EVENT_BUS;
-
     }
 
     public static void init(FMLCommonSetupEvent event) {
-
         CompatHandler.init();
-
     }
 }

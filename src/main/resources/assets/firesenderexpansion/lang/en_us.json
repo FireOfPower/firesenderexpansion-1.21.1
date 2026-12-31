@@ -76,7 +76,7 @@
 
   "spell.firesenderexpansion.scintillating_stride": "Scintillating Stride",
   "spell.firesenderexpansion.scintillating_stride.guide": "Launch forward once, then trigger again to teleport to your previous location and leave behind a burst of damage",
-  "death.attack.firesenderexpansion.scintillating_stride": "%1$s was turned to sparkles by %2$s",
+  "death.firesenderexpansion.scintillating": "%1$s was turned to sparkles",
 
   "spell.firesenderexpansion.binary_stars": "Binary Stars",
   "spell.firesenderexpansion.binary_stars.guide": "Select 1-2 targets and shoot 2 homing stars. The first applies a debuff that is effective against mages and the second against melee. After passing through once, they will teleport above the target again and slam down, doing AoE damage.",

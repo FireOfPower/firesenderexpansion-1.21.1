@@ -1,9 +1,9 @@
 package net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.claymore;
 
+import io.redspace.skillcasting.skill.PlayableSound;
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.UnstableWeaponEntity;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
-import net.minecraft.core.Holder;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -14,7 +14,7 @@ import java.util.Optional;
 public class UnstableSummonedClaymoreEntity extends UnstableWeaponEntity implements GeoEntity {
 
 
-    public UnstableSummonedClaymoreEntity(Level level, LivingEntity shooter) {
+    public UnstableSummonedClaymoreEntity(Level level, Entity shooter) {
         this((EntityType) EntityRegistry.UNSTABLE_SUMMONED_CLAYMORE.get(), level);
         this.setOwner(shooter);
         this.setNoGravity(true);
@@ -40,7 +40,7 @@ public class UnstableSummonedClaymoreEntity extends UnstableWeaponEntity impleme
     }
 
     @Override
-    public Optional<Holder<SoundEvent>> getImpactSound() {
+    public Optional<PlayableSound> getImpactSound() {
         return Optional.empty();
     }
 }

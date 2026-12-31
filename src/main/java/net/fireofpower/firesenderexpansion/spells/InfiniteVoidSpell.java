@@ -3,7 +3,9 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.skillcasting.animation.AnimationHolder;
 import io.redspace.ironsspellbooks.data.CameraShakeData;
 import io.redspace.ironsspellbooks.data.CameraShakeManager;
@@ -14,6 +16,7 @@ import net.fireofpower.firesenderexpansion.entities.spells.InfiniteVoid.Infinite
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -28,15 +31,12 @@ import java.util.List;
 import java.util.Optional;
 
 public class InfiniteVoidSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "infinite_void");
-    private final int duration = 30;
-    private final int range = 10;
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(duration * 20, 1)),
-                Component.translatable("ui.aces_spell_utils.refinement", Utils.stringTruncation(getRefinement(spellLevel,caster), 0))
+                Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,-1), 1)),
+                Component.translatable("ui.aces_spell_utils.refinement", Utils.stringTruncation(getRefinement(context), 0))
         );
     }
 
@@ -57,41 +57,23 @@ public class InfiniteVoidSpell extends AbstractSpell {
     }
     
     @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        int refinement = (int)(getRefinement(spellLevel, entity));
-        InfiniteVoid infiniteVoid = new InfiniteVoid(entity.level(), entity, range, refinement, duration);
-        infiniteVoid.setPos(entity.position().add(0, entity.getEyeHeight() - infiniteVoid.getBoundingBox().getYsize() * 0.5f, 0));
-        entity.level().addFreshEntity(infiniteVoid);
-        CameraShakeManager.addCameraShake(new CameraShakeData(level,40, entity.position(), 20));
-        entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 10, false, false, false));
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
+    public void onCast(ServerLevel level, CastContext context) {
+        if(context.entityOwner() instanceof LivingEntity){
+            return;
+        }
+        int refinement = (int)(getRefinement(context));
+        InfiniteVoid infiniteVoid = new InfiniteVoid(level, context.entityOwner(), context.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,10f).intValue(), refinement, context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,30));
+        infiniteVoid.moveTo(context.position());
+        level.addFreshEntity(infiniteVoid);
+        CameraShakeManager.addCameraShake(new CameraShakeData(level,40, context.position(), 20));
+        ((LivingEntity) context.entityOwner()).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 10, false, false, false));
     }
 
     @Override
-    public void onClientPreCast(Level level, int spellLevel, LivingEntity entity, InteractionHand hand, @Nullable MagicData playerMagicData) {
-        super.onClientPreCast(level, spellLevel, entity, hand, playerMagicData);
-        // attempt to align body with arms so the sword animation plays more smoothly
-        entity.setYBodyRot(entity.getYRot());
-    }
-
-    @Override
-    public Optional<SoundEvent> getCastStartSound() {
-        return Optional.of(SoundEvents.BEACON_ACTIVATE);
-    }
-
-    @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundRegistry.BLACK_HOLE_CAST.get());
-    }
-
-    @Override
-    public AnimationHolder getCastStartAnimation() {
-        return FEESpellAnimations.ANIMATION_INFINITE_VOID_CAST;
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RADIUS, 10f);
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, 30);
     }
 
     @Override
@@ -104,8 +86,8 @@ public class InfiniteVoidSpell extends AbstractSpell {
         return CastType.LONG;
     }
 
-    public float getRefinement(int spellLevel, LivingEntity caster){
-        return getSpellPower(spellLevel, caster);
+    public float getRefinement(CastContext context){
+        return getSpellPower(context);
     }
 
     @Override

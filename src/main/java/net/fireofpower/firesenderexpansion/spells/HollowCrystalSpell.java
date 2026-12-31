@@ -1,52 +1,39 @@
 package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
-import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
-import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.recast.RecastConfig;
+import io.redspace.skillcasting.recast.RecastManager;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.data.CameraShakeData;
 import io.redspace.ironsspellbooks.data.CameraShakeManager;
 import io.redspace.ironsspellbooks.util.Utils;
-import io.redspace.ironsspellbooks.capabilities.magic.PlayerRecasts;
-import io.redspace.skillcasting.recast.RecastInstance;
 import io.redspace.skillcasting.recast.RecastResult;
-import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import net.acetheeldritchking.aces_spell_utils.utils.ChromaticAberrationHandler;
-import net.acetheeldritchking.aces_spell_utils.utils.ImpactFrameHandler;
-import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.HollowCrystal.HollowCrystal;
-import net.fireofpower.firesenderexpansion.network.SyncFinalCastPacket;
 import net.fireofpower.firesenderexpansion.registries.EffectRegistry;
 import net.fireofpower.firesenderexpansion.registries.ItemRegistry;
 import net.fireofpower.firesenderexpansion.registries.SpellRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.network.PacketDistributor;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
 
 
 public class HollowCrystalSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "hollow_crystal");
-    private final int ticksOfEffect = 400;
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.firesenderexpansion.hollow_crystal_damage", Utils.stringTruncation(getRecastCount(spellLevel,caster) * 15 * getSpellPower(spellLevel,caster)/50,1)),
-                Component.translatable("ui.firesenderexpansion.charge_count", getRecastCount(spellLevel,caster))
+                Component.translatable("ui.firesenderexpansion.hollow_crystal_damage", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f),1)),
+                Component.translatable("ui.firesenderexpansion.charge_count", context.getSkillLevel())
         );
     }
 
@@ -62,112 +49,89 @@ public class HollowCrystalSpell extends AbstractSpell {
         this.manaCostPerLevel = 25;
         this.baseSpellPower = 20;
         this.spellPowerPerLevel = 5;
-        this.castTime = 40;
+        this.castTime = 30;
         this.baseManaCost = 55;
     }
 
     @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if (!playerMagicData.getPlayerRecasts().hasRecastForSpell(getSpellId())) {
-            playerMagicData.getPlayerRecasts().addRecast(new RecastInstance(getSpellId(), spellLevel, getRecastCount(spellLevel, entity), ticksOfEffect, castSource, null), playerMagicData);
+    public void onCast(ServerLevel level, CastContext context) {
+        if (context.getSkillcastingData().recasts().hasRecast(this)) {
+            return;
         }
-        if(entity.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT)){
-            if(!(entity.isCrouching() && entity instanceof ServerPlayer serverPlayer  && net.fireofpower.firesenderexpansion.util.Utils.hasCurio(serverPlayer, ItemRegistry.CRYSTAL_HEART.get()))) {
-                entity.addEffect(new MobEffectInstance(EffectRegistry.HOLLOW_CRYSTAL_EFFECT, ticksOfEffect, entity.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() + 1, false, false, true));
+        if(context.entityOwner() instanceof LivingEntity living){
+            if(living.hasEffect((EffectRegistry.HOLLOW_CRYSTAL_EFFECT))) {
+                if (living.isCrouching() && living instanceof ServerPlayer serverPlayer && net.fireofpower.firesenderexpansion.util.Utils.hasCurio(serverPlayer, ItemRegistry.CRYSTAL_HEART.get())) {
+                    handleFiring(context, false);
+                } else {
+                    living.addEffect(new MobEffectInstance(EffectRegistry.HOLLOW_CRYSTAL_EFFECT, 400, living.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() + 1, false, false, true));
+                }
             }else{
-                handleFiring(serverPlayer, spellLevel);
-            }
-        }else{
-            if(spellLevel > 1) {
-                entity.addEffect(new MobEffectInstance(EffectRegistry.HOLLOW_CRYSTAL_EFFECT, ticksOfEffect, 1, false, false, true));
-            }else{
-                if(entity instanceof ServerPlayer serverPlayer){
-                    entity.addEffect(new MobEffectInstance(EffectRegistry.HOLLOW_CRYSTAL_EFFECT, ticksOfEffect, 1, false, false, true));
-                    handleFiring(serverPlayer,spellLevel);
+                if(context.getSkillLevel() > 1) {
+                    living.addEffect(new MobEffectInstance(EffectRegistry.HOLLOW_CRYSTAL_EFFECT, 400, 1, false, false, true));
+                }else{
+                    handleFiring(context,true);
                 }
             }
+        }else{
+            handleFiring(context,true);
         }
-
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     @Override
-    public int getRecastCount(int spellLevel, @Nullable LivingEntity entity) {
-        return spellLevel;
+    public Optional<RecastConfig> provideRecastConfig(CastContext castContext) {
+        return Optional.of(new RecastConfig(castContext.getSkillLevel(), 400));
     }
 
     @Override
-    public void onRecastFinished(ServerPlayer serverPlayer, RecastInstance recastInstance, RecastResult recastResult, ICastDataSerializable castDataSerializable) {
-        super.onRecastFinished(serverPlayer, recastInstance, recastResult, castDataSerializable);
-        if(recastResult.isSuccess() && !serverPlayer.level().isClientSide()) {
-            handleFiring(serverPlayer, recastInstance.getSpellLevel());
+    public void onRecastFinished(CastContext context, RecastResult recastResult) {
+        if(recastResult == RecastResult.USED_ALL_RECASTS && !context.level().isClientSide()) {
+            handleFiring(context,false);
         }
     }
 
-    private void handleFiring(ServerPlayer serverPlayer, int spellLevel){
-        PlayerRecasts recasts = MagicData.get(serverPlayer).getPlayerRecasts();
-        if(recasts.hasRecastForSpell(SpellRegistries.HOLLOW_CRYSTAL.get().getSpellId())){
-            recasts.removeRecast(recasts.getRecastInstance(getSpellId()),RecastResult.USED_ALL_RECASTS);
-            recasts.syncAllToPlayer();
+    private void handleFiring(CastContext context, boolean fireWithoutEffect){
+        RecastManager manager = context.getSkillcastingData().recasts();
+        if(manager.hasRecast(this)){
+            manager.removeRecast(context.caster(),SpellRegistries.HOLLOW_CRYSTAL.get().holder(), RecastResult.USED_ALL_RECASTS);
+            //do I need to do anything to sync here?
         }
-        if (serverPlayer.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT)) {
-            //animation
-            PacketDistributor.sendToPlayersTrackingEntityAndSelf(serverPlayer, new SyncFinalCastPacket(serverPlayer.getUUID(), SpellRegistries.HOLLOW_CRYSTAL.toString(), false));
+        int chargeMult = context.entityOwner() instanceof LivingEntity living && living.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT) ? living.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() : 0;
+        chargeMult = fireWithoutEffect && chargeMult == 0 ? 1 : 0;
+        if (chargeMult > 0) {
+            //animation (Needs to be updated)
+//            if(context.entityOwner() instanceof LivingEntity living) {
+//                PacketDistributor.sendToPlayersTrackingEntityAndSelf(context.entityOwner(), new SyncFinalCastPacket(serverPlayer.getUUID(), SpellRegistries.HOLLOW_CRYSTAL.toString(), false));
+//            }
 
             //actual casting it
-            serverPlayer.addEffect(new MobEffectInstance(EffectRegistry.LOCKED_CAMERA_EFFECT,20,serverPlayer.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier(),true, false));
-            HollowCrystal hollowCrystal = new HollowCrystal(serverPlayer.level(), serverPlayer);
-            hollowCrystal.setPos(serverPlayer.position().add(0, serverPlayer.getEyeHeight() - hollowCrystal.getBbHeight() /2, 0).add(serverPlayer.getForward().multiply(2.5, 2.5, 2.5)));
-            hollowCrystal.setDamage(getDamage(serverPlayer, spellLevel));
-            hollowCrystal.setDeltaMovement(0,0,0);
+            if(context.entityOwner() instanceof LivingEntity living) {
+                living.addEffect(new MobEffectInstance(EffectRegistry.LOCKED_CAMERA_EFFECT, 20, 1, true, false));
+            }
+            HollowCrystal hollowCrystal = new HollowCrystal(context.level(), context.entityOwner() instanceof LivingEntity living ? living : null);
+            hollowCrystal.setPos(context.position().add(context.direction().scale(2.5)));
+            hollowCrystal.setDamage(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f));
+            //hollowCrystal.setDeltaMovement(0,0,0);
             hollowCrystal.setDelay(20);
 
-            List<ServerPlayer> serverPlayers = serverPlayer.level().getEntitiesOfClass(ServerPlayer.class, hollowCrystal.getBoundingBox().inflate(5.5F * 2));
+            List<ServerPlayer> serverPlayers = context.level().getEntitiesOfClass(ServerPlayer.class, hollowCrystal.getBoundingBox().inflate(5.5F * 2));
             for (ServerPlayer player : serverPlayers)
             {
                 ChromaticAberrationHandler.trigger(player,0.75f,20);
                 CameraShakeManager.addCameraShake(new CameraShakeData(hollowCrystal.level(), 20 + (int) 8.5F, hollowCrystal.position(), 8.5F * 2));
             }
 
-            serverPlayer.removeEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT);
-            serverPlayer.level().addFreshEntity(hollowCrystal);
+            if(context.entityOwner() instanceof LivingEntity living) {
+                living.removeEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT);
+            }
+            context.level().addFreshEntity(hollowCrystal);
         }
     }
 
     @Override
-    public void onClientPreCast(Level level, int spellLevel, LivingEntity entity, InteractionHand hand, @Nullable MagicData playerMagicData) {
-        super.onClientPreCast(level, spellLevel, entity, hand, playerMagicData);
-        // attempt to align body with arms so the sword animation plays more smoothly
-        entity.setYBodyRot(entity.getYRot());
-    }
-
-    public float getDamage(LivingEntity entity, int spellLevel){
-        float damagePerCharge = (float) 15;
-        if(entity.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT) != null) {
-            return entity.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() * damagePerCharge * getSpellPower(spellLevel,entity)/50;
-        }else{
-            return damagePerCharge * getSpellPower(spellLevel,entity)/50;
-        }
-    }
-
-    @Override
-    public AnimationHolder getCastStartAnimation() {
-        return FEESpellAnimations.ANIMATION_HOLLOW_CRYSTAL_CHARGE;
-    }
-
-    @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundEvents.END_PORTAL_FRAME_FILL);
-    }
-
-    @Override
-    public AnimationHolder getCastFinishAnimation() {
-        return AnimationHolder.pass();
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        // Replaces getDamage
+        castContext.set(SkillcastingComponentTypes.DAMAGE, 15 * getSpellPower(castContext)/50 * Math.max(1,castContext.entityOwner() instanceof LivingEntity living && living.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT)? living.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() : 0));
     }
 
     @Override
@@ -178,10 +142,5 @@ public class HollowCrystalSpell extends AbstractSpell {
     @Override
     public CastType getCastType() {
         return CastType.LONG;
-    }
-
-    @Override
-    public int getCastTime(int spellLevel) {
-        return 30;
     }
 }

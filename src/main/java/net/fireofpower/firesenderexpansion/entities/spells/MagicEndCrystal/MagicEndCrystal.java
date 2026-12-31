@@ -2,16 +2,12 @@ package net.fireofpower.firesenderexpansion.entities.spells.MagicEndCrystal;
 
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
+import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
+import io.redspace.skillcasting.event.SummonEvent;
+import io.redspace.skillcasting.summon.ISummon;
 import io.redspace.skillcasting.summon.SummonManager;
-import io.redspace.ironsspellbooks.entity.mobs.IMagicSummon;
-import io.redspace.ironsspellbooks.entity.mobs.SummonedPolarBear;
-import io.redspace.ironsspellbooks.entity.mobs.dead_king_boss.DeadKingBoss;
-import io.redspace.ironsspellbooks.spells.ender.CounterspellSpell;
-import io.redspace.ironsspellbooks.util.ParticleHelper;
-import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -21,15 +17,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Pig;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
 
 import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
-public class MagicEndCrystal extends Mob implements IMagicSummon {
+public class MagicEndCrystal extends Mob implements ISummon, AntiMagicSusceptible {
     private Entity owner;
     private static final EntityDataAccessor<Optional<UUID>> DATA_BEAM_TARGET = SynchedEntityData.defineId(MagicEndCrystal.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Boolean> DATA_SHOW_BOTTOM = SynchedEntityData.defineId(MagicEndCrystal.class, EntityDataSerializers.BOOLEAN);
@@ -41,9 +36,8 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
         this.time = this.random.nextInt(100000);
     }
 
-    public MagicEndCrystal(Level level, double x, double y, double z) {
+    public MagicEndCrystal(Level level) {
         this(EntityRegistry.MAGIC_END_CRYSTAL.get(), level);
-        this.setPos(x,y,z);
         setShowBottom(false);
         if(level.isClientSide()){
             setOwner(owner);
@@ -61,7 +55,7 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
                 .add(Attributes.MOVEMENT_SPEED, 0.0);
     }
 
-    protected Entity.MovementEmission getMovementEmission() {
+    protected Entity.@NotNull MovementEmission getMovementEmission() {
         return MovementEmission.NONE;
     }
 
@@ -86,11 +80,11 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
 
     @Override
     public boolean isAlliedTo(Entity pEntity) {
-        return super.isAlliedTo(pEntity) || this.isAlliedHelper(pEntity);
+        return super.isAlliedTo(pEntity);
     }
 
-    @Override
-    public void onUnSummon() {
+
+    public void onUnsummon() {
         if (!level().isClientSide) {
             MagicManager.spawnParticles(level(), ParticleTypes.POOF, getX(), getY(), getZ(), 25, .4, .8, .4, .03, false);
             setRemoved(RemovalReason.DISCARDED);
@@ -99,7 +93,6 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
 
     @Override
     public void onRemovedFromLevel() {
-        this.onRemovedHelper(this);
         super.onRemovedFromLevel();
     }
 
@@ -117,7 +110,7 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
     }
 
     public boolean showsBottom() {
-        return (Boolean)this.getEntityData().get(DATA_SHOW_BOTTOM);
+        return this.getEntityData().get(DATA_SHOW_BOTTOM);
     }
 
     public boolean shouldRenderAtSqrDistance(double distance) {
@@ -125,8 +118,7 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
     }
 
     @Override
-    public void knockback(double strength, double x, double z) {
-    }
+    public void knockback(double strength, double x, double z) {}
 
     @Override
     protected @org.jetbrains.annotations.Nullable SoundEvent getHurtSound(DamageSource damageSource) {
@@ -141,18 +133,13 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
     @Override
     public void tick() {
         ++time;
-//        if(tickCount == 1 && !level().isClientSide()){
-//            for(int i = 0; i < 20; i++){
-//                MagicManager.spawnParticles(level(),ParticleTypes.END_ROD,position().x,position().y + i / 10.0,position().z,5,Math.random() - 0.5,0,Math.random() - 0.5,0.1,false);
-//            }
-//        }
         super.tick();
         this.checkInsideBlocks();
         this.handlePortal();
-        if(getOwner() != SummonManager.getOwner(this)){
-            setOwner(SummonManager.getOwner(this));
+        if(getOwner() != getSummoner()){
+            setOwner(getSummoner());
         }
-        if(SummonManager.getOwner(this) instanceof LivingEntity l && l.isDeadOrDying()){
+        if(getSummoner() instanceof LivingEntity l && l.isDeadOrDying()){
             this.remove(RemovalReason.KILLED);
         }
         if(!level().isClientSide) {
@@ -165,11 +152,6 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
                 setBeamTarget(Optional.empty());
             }
         }
-    }
-
-    @Override
-    public void onDeathHelper() {
-        IMagicSummon.super.onDeathHelper();
     }
 
     public Entity getOwner() {
@@ -200,7 +182,6 @@ public class MagicEndCrystal extends Mob implements IMagicSummon {
 
     @Override
     public void onAntiMagic(MagicData playerMagicData) {
-        IMagicSummon.super.onAntiMagic(playerMagicData);
-        this.discard();
+        SummonManager.unsummon(this, SummonEvent.Ended.Reason.ANTI_MAGIC);
     }
 }

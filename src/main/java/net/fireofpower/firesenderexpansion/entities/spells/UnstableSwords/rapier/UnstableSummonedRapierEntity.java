@@ -2,6 +2,7 @@ package net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapie
 
 import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.UnstableWeaponEntity;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -10,7 +11,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 public class UnstableSummonedRapierEntity extends UnstableWeaponEntity implements GeoEntity {
 
 
-    public UnstableSummonedRapierEntity(Level level, LivingEntity shooter) {
+    public UnstableSummonedRapierEntity(Level level, Entity shooter) {
         this((EntityType) EntityRegistry.UNSTABLE_SUMMONED_RAPIER.get(), level);
         this.setOwner(shooter);
         this.setNoGravity(true);

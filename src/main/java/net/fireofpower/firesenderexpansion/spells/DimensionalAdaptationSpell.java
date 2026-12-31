@@ -3,7 +3,9 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.effect_dimension_matcher.EffectDetails;
@@ -16,6 +18,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +34,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class DimensionalAdaptationSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "dimensional_adaptation");
 
     private final DefaultConfig defaultConfig = new DefaultConfig()
             .setMaxLevel(6)
@@ -41,9 +43,9 @@ public class DimensionalAdaptationSpell extends AbstractSpell {
             .build();
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.firesenderexpansion.duration_multiplier", Utils.stringTruncation(getDurationMultiplier(spellLevel,caster), 1))
+                Component.translatable("ui.firesenderexpansion.duration_multiplier", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0), 1))
         );
     }
 
@@ -57,35 +59,30 @@ public class DimensionalAdaptationSpell extends AbstractSpell {
     }
 
     @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
+    public void onCast(ServerLevel level, CastContext context) {
+        if(!(context.entityOwner() instanceof LivingEntity)){
+            return;
+        }
         //System.out.println("Applying " + EffectDimensionMatcher.INSTANCE.getEffectDetailsForDimension(entity.level().dimension().location().getNamespace() + ":" + entity.level().dimension().location().getPath()).getEffect());
-        if(EffectDimensionMatcher.INSTANCE.getEffectDetailsForDimension(entity.level().dimension().location().getNamespace() + ":" + entity.level().dimension().location().getPath()).getEffect() == null){
-            if(entity instanceof ServerPlayer serverPlayer){
+        if(EffectDimensionMatcher.INSTANCE.getEffectDetailsForDimension(context.level().dimension().location().getNamespace() + ":" + context.level().dimension().location().getPath()).getEffect() == null){
+            if(context.entityOwner() instanceof ServerPlayer serverPlayer){
                 serverPlayer.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("msg.firesenderexpansion.cannot_adapt")
                         .withStyle(s -> s.withColor(TextColor.fromRgb(0xF35F5F)))));
                 serverPlayer.level().playSound(null, serverPlayer.position().x, serverPlayer.position().y, serverPlayer.position().z,
                         SoundEvents.ENDERMAN_SCREAM, SoundSource.PLAYERS, 0.5f, 1f);
             }
         }else {
-            EffectDetails details = EffectDimensionMatcher.INSTANCE.getEffectDetailsForDimension(entity.level().dimension().location().getNamespace() + ":" + entity.level().dimension().location().getPath());
+            EffectDetails details = EffectDimensionMatcher.INSTANCE.getEffectDetailsForDimension(context.level().dimension().location().getNamespace() + ":" + context.level().dimension().location().getPath());
             Holder<MobEffect> savedEffect = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(BuiltInRegistries.MOB_EFFECT.get(ResourceLocation.tryBySeparator(details.getEffect(), ':')));
-            entity.addEffect(new MobEffectInstance(savedEffect, (int) (getDurationMultiplier(spellLevel, entity) * details.getDuration()), details.getAmplifier(), false, false, true));
+            ((LivingEntity) context.entityOwner()).addEffect(new MobEffectInstance(savedEffect, (int) (context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0) * details.getDuration()), details.getAmplifier(), false, false, true));
         }
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
-    }
-
-    public float getDurationMultiplier(int spellLevel, LivingEntity entity){
-        return getSpellPower(spellLevel,entity) / 10;
     }
 
     @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundEvents.ENDERMAN_AMBIENT);
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, (int)(getSpellPower(castContext) / 10));
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, castContext.getSkillLevel() * 5 + (int)(getSpellPower(castContext)) * 3);
     }
 
     @Override

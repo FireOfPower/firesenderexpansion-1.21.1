@@ -21,7 +21,6 @@ repositories {
     flatDir {
         dir 'libs'
     }
-
     maven { url = "https://maven.enginehub.org/repo/" }
     maven {
         url = "https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/"
@@ -29,34 +28,11 @@ repositories {
             includeGroup("software.bernie.geckolib")
         }
     }
-
     maven { url = "https://maven.theillusivec4.top" }
     maven { url = "https://cursemaven.com" }
     maven { url = "https://maven.blamejared.com" }
     maven { url = "https://maven.kosmx.dev/" }
     maven { url = "https://code.redspace.io/releases" }
-    maven {
-        url = uri("https://jitpack.io")
-        content {
-            includeGroup("com.github.IGN-Styly")
-            includeGroup("com.github.Ironbound-Studios")
-        }
-    }
-    maven { url = 'https://maven.azuredoom.com/mods'}
-    maven {
-        // saps.dev Maven (KubeJS and Rhino)
-        url = uri("https://maven.saps.dev/releases")
-        content {
-            includeGroup("dev.latvian.mods")
-            includeGroup("dev.latvian.apps")
-        }
-    }
-    maven {
-        setUrl("https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/")
-        content {
-            includeGroup("software.bernie.geckolib")
-        }
-    }
     maven {
         name = "aces_spell_utilsReleases"
         url = "http://localhost:8080/releases"
@@ -182,10 +158,10 @@ dependencies {
     runtimeOnly "mezz.jei:jei-${jei_mc_version}-neoforge:${jei_version}"
 
     // CURIOS *****************************************************************************************************
-    implementation "curse.maven:curios-309927:6529130"
+    implementation "top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}"
 
     //ACES SPELL UTILS
-    implementation "curse.maven:aces-spell-utils-1299492:8789930"
+    implementation "curse.maven:aces-spell-utils-1299492:10754947"
 
     // JSON ******************************************************************************************************
     implementation "com.google.code.gson:gson:${gson_version}"

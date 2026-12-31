@@ -150,7 +150,7 @@ public class FiresEnderExpansion
             event.registerEntityRenderer(EntityRegistry.MAGIC_END_CRYSTAL.get(), MagicEndCrystalRenderer::new);
             event.registerEntityRenderer(EntityRegistry.ENDER_GRAPPLE_CHAIN.get(), EnderGrappleChainRenderer::new);
             event.registerEntityRenderer(EntityRegistry.ENDER_CHAIN_HOOK.get(), EnderChainHookRenderer::new);
-            event.registerEntityRenderer(EntityRegistry.VOID_WYRM.get(), VoidWyrmRenderer::new);
+            //event.registerEntityRenderer(EntityRegistry.VOID_WYRM.get(), VoidWyrmRenderer::new);
         }
 
         @SubscribeEvent

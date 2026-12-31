@@ -3,20 +3,17 @@ package net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords;
 import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;
+import io.redspace.skillcasting.skill.PlayableSound;
 import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
 import net.fireofpower.firesenderexpansion.registries.SpellRegistries;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -34,8 +31,6 @@ import java.util.Optional;
 public abstract class UnstableWeaponEntity extends AbstractMagicProjectile implements GeoEntity {
 
     private float speed = 2f;
-    private boolean isHoming = false;
-    private float homingStrength = 0;
     private Vec3 location;
 
     public UnstableWeaponEntity(Level level, LivingEntity shooter) {
@@ -51,32 +46,6 @@ public abstract class UnstableWeaponEntity extends AbstractMagicProjectile imple
     @Override
     public boolean fireImmune() {
         return true;
-    }
-
-    public void setHoming(boolean homing) {
-        isHoming = homing;
-    }
-
-    @Override
-    protected void handleCursorHoming() {
-        var cursorHoming = isCursorHoming();
-        if (!cursorHoming) {
-            return;
-        }
-        float maxRange = 48;
-        var owner = getOwner();
-        if (owner == null || position().distanceToSqr(owner.position()) > maxRange * maxRange) {
-            setCursorHoming(false);
-            return;
-        }
-        Vec3 start = owner.getEyePosition();
-        Vec3 end = start.add(owner.getForward().scale(maxRange));
-        HitResult hitresult = Utils.raycastForEntity(level(), owner, start, end, true, 0.5f, entity -> Utils.canHitWithRaycast(entity) && !DamageSources.isFriendlyFireBetween(entity, owner));
-        if(location == null) {
-            location = hitresult instanceof EntityHitResult entityHit ? entityHit.getEntity().getBoundingBox().getCenter() : hitresult.getLocation();
-            location = location.add(this.position().subtract(owner.position())).subtract(this.position().subtract(owner.position()).normalize().scale(3));
-        }
-        homeTowards(location, homingStrength);
     }
 
     @Override
@@ -125,25 +94,8 @@ public abstract class UnstableWeaponEntity extends AbstractMagicProjectile imple
     }
 
     @Override
-    public Optional<Holder<SoundEvent>> getImpactSound() {
+    public Optional<PlayableSound> getImpactSound() {
         return Optional.empty();
-    }
-
-    @Override
-    protected void onHitBlock(BlockHitResult result) {
-//        if(!this.level().isClientSide()){
-//        MagicManager.spawnParticles(this.level(), new BlastwaveParticleOptions(SchoolRegistry.ENDER.get().getTargetingColor(), 1),
-//                this.position().x, this.position().y, this.position().z, 1, 0, 0, 0, 0, true);
-//        }
-        if(isHoming){
-            this.discard();
-        }
-        super.onHitBlock(result);
-    }
-
-    @Override
-    public float getExplosionRadius() {
-        return 1.5f;
     }
 
     @Override
@@ -155,20 +107,10 @@ public abstract class UnstableWeaponEntity extends AbstractMagicProjectile imple
             if(getDeltaMovement().length() != speed){
                 setDeltaMovement(getDeltaMovement().normalize().scale(2));
             }
-            if(tickCount > 20 && location != null && this.getOwner() != null ) {
-                if(this.getOwner().position().distanceTo(location) >= 10) {
-                    homingStrength = Mth.clamp((float) (5f / this.getOwner().position().distanceTo(location)), 0, 20);
-                }else{
-                    if(getOwner() instanceof ServerPlayer serverPlayer){
-                        serverPlayer.connection.send(new ClientboundSetActionBarTextPacket(Component.translatable("msg.firesenderexpansion.too_close")
-                                .withStyle(s -> s.withColor(TextColor.fromRgb(0xF35F5F)))));
-                    }
-                }
-            }
             var entities = level().getEntities(this, this.getBoundingBox());
             for (Entity entity : entities) {
                 if(canHitEntity(entity)) {
-                    DamageSources.applyDamage(entity, damage, SpellRegistries.GATE_OF_ENDER.get().getDamageSource(this, getOwner()));
+                    DamageSources.applyDamage(entity, damage, SpellRegistries.GATE_OF_ENDER.get().getDamageSource(level(),this, getOwner()));
                 }
             }
         }
@@ -178,27 +120,10 @@ public abstract class UnstableWeaponEntity extends AbstractMagicProjectile imple
         super.tick();
     }
 
-    @Override
-    public boolean isCursorHoming() {
-        return isHoming;
-    }
-
-    @Override
-    protected void onHit(HitResult hitResult) {
-        if (!this.level().isClientSide) {
-            impactParticles(xOld, yOld, zOld);
-            getImpactSound().ifPresent(this::doImpactSound);
-        }
-        //remove(RemovalReason.DISCARDED);
-        //discard();
-        super.onHit(hitResult);
-    }
-
     public void setSpeed(float speed) {
         this.speed = speed;
     }
 
-    @Override
     public float getSpeed() {
         return speed;
     }

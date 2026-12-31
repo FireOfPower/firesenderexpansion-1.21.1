@@ -1,31 +1,25 @@
 package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
-import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.component.TargetedEntitiesData;
+import io.redspace.skillcasting.recast.RecastConfig;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
-import io.redspace.ironsspellbooks.capabilities.magic.MultiTargetEntityCastData;
-import io.redspace.skillcasting.recast.RecastInstance;
 import io.redspace.skillcasting.recast.RecastResult;
-import io.redspace.ironsspellbooks.capabilities.magic.TargetEntityCastData;
+import io.redspace.skillcasting.util.SkillcastingUtils;
 import net.acetheeldritchking.aces_spell_utils.particles.TrailParticleOptions;
 import net.acetheeldritchking.aces_spell_utils.utils.TrailHandler;
 import net.acetheeldritchking.aces_spell_utils.vfx.trail.TrailConfig;
-import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.BinaryStars.NovaStar.NovaStarEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.BinaryStars.ObsidianStar.ObsidianStarEntity;
-import net.fireofpower.firesenderexpansion.registries.SoundRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -33,7 +27,6 @@ import java.util.UUID;
 
 
 public class BinaryStarsSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "binary_stars");
 
     private final DefaultConfig defaultConfig = new DefaultConfig()
             .setMaxLevel(5)
@@ -43,10 +36,10 @@ public class BinaryStarsSpell extends AbstractSpell {
             .build();
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster) {
+    public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(getDamage(spellLevel,caster), 1)),
-                Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(getDuration(spellLevel,caster), 1))
+                Component.translatable("ui.irons_spellbooks.damage", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f), 1)),
+                Component.translatable("ui.irons_spellbooks.effect_length", Utils.timeFromTicks(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0), 1))
         );
     }
 
@@ -60,11 +53,6 @@ public class BinaryStarsSpell extends AbstractSpell {
     }
 
     @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
     public DefaultConfig getDefaultConfig() {
         return defaultConfig;
     }
@@ -75,92 +63,73 @@ public class BinaryStarsSpell extends AbstractSpell {
     }
 
     @Override
-    public boolean checkPreCastConditions(Level level, int spellLevel, LivingEntity entity, MagicData playerMagicData) {
-        return Utils.preCastTargetHelper(level, entity, playerMagicData, this, 64, .15f);
+    public boolean checkPreCastConditions(CastContext castContext) {
+        return SkillcastingUtils.preCastTargetHelper(castContext, 0.15f);
     }
 
     @Override
-    public ICastDataSerializable getEmptyCastData() {
-        return new MultiTargetEntityCastData();
+    public Optional<RecastConfig> provideRecastConfig(CastContext castContext) {
+        return Optional.of(new RecastConfig(2, 80));
     }
 
     @Override
-    public int getRecastCount(int spellLevel, @Nullable LivingEntity entity) {
-        return 2;
-    }
-
-    private int getDuration(int spellLevel, LivingEntity caster) {
-        return (int) (this.getSpellPower(spellLevel, caster) * 2);
-    }
-
-    private float getDamage(int spellLevel, LivingEntity caster) {
-        return this.getSpellPower(spellLevel, caster) * 0.15F;
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.DAMAGE, getSpellPower(castContext) * 0.15F);
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, (int)this.getSpellPower(castContext) * 2);
     }
 
     @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundRegistry.BINARY_STARS_SPELL_CAST.get());
-    }
-
-    @Override
-    public void onCast(Level level, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if (playerMagicData.getAdditionalCastData() instanceof TargetEntityCastData targetEntityCastData) {
-            var recasts = playerMagicData.getPlayerRecasts();
-            if (!recasts.hasRecastForSpell(getSpellId())) {
-                recasts.addRecast(new RecastInstance(getSpellId(), spellLevel, getRecastCount(spellLevel, entity), 80, castSource, new MultiTargetEntityCastData(targetEntityCastData.getTarget((ServerLevel) level))), playerMagicData);
-            } else {
-                var instance = recasts.getRecastInstance(this.getSpellId());
-                if (instance != null && instance.getCastData() instanceof MultiTargetEntityCastData targetingData) {
-                    targetingData.addTarget(targetEntityCastData.getTargetUUID());
-                }
-            }
+    public void onCast(ServerLevel level, CastContext context) {
+        TargetedEntitiesData targetedData = context.getOrNull(SkillcastingComponentTypes.TARGETED_ENTITIES);
+        LivingEntity targetedEntity = SkillcastingUtils.getTargetedLivingEntity((ServerLevel) context.level(), context);
+        if (targetedData != null && targetedEntity != null) {
+            targetedData.addTarget(targetedEntity);
         }
-        super.onCast(level, spellLevel, entity, castSource, playerMagicData);
     }
 
     @Override
-    public void onRecastFinished(ServerPlayer serverPlayer, RecastInstance recastInstance, RecastResult recastResult, ICastDataSerializable castDataSerializable) {
-        super.onRecastFinished(serverPlayer, recastInstance, recastResult, castDataSerializable);
-        var level = serverPlayer.level();
-        if (castDataSerializable instanceof MultiTargetEntityCastData targetingData) {
-            List<UUID> targets = targetingData.getTargets();
+    public void onRecastFinished(CastContext context, RecastResult recastResult) {
+        TargetedEntitiesData targetedData = context.getOrNull(SkillcastingComponentTypes.TARGETED_ENTITIES);
+        if (targetedData != null) {
+            List<UUID> targets = targetedData.getTargets();
             double yOffset = 2;
-            double cosPsi = Math.cos(Math.toRadians(serverPlayer.getYRot()));
-            double sinPsi = Math.sin(Math.toRadians(serverPlayer.getYRot()));
-            double cosTheta = Math.cos(Math.toRadians(serverPlayer.getXRot()));
-            double sinTheta = Math.sin(Math.toRadians(serverPlayer.getXRot()));
+            double cosPsi = Math.cos(Math.toRadians(context.getYRot()));
+            double sinPsi = Math.sin(Math.toRadians(context.getYRot()));
+            double cosTheta = Math.cos(Math.toRadians(context.getXRot()));
+            double sinTheta = Math.sin(Math.toRadians(context.getXRot()));
             for(int i = 0; i < targets.size(); i++){
                 if(targets.size() == 1 || i == 0) {
                     //Fire Nova Star
-                    var target = (LivingEntity) ((ServerLevel) serverPlayer.level()).getEntity(targets.get(i));
+                    var target = (LivingEntity) ((ServerLevel) context.level()).getEntity(targets.get(i));
                     double xOffset = 1;
-                    Vec3 origin = serverPlayer.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
+                    Vec3 origin = context.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
                     if (target != null) {
-                        NovaStarEntity novaStar = new NovaStarEntity(level, serverPlayer);
+                        NovaStarEntity novaStar = new NovaStarEntity(context.level(), context.entityOwner());
                         novaStar.setPos(origin);
-                        var vec = target.getBoundingBox().getCenter().subtract(serverPlayer.getEyePosition()).normalize();
-                        novaStar.shoot(vec.scale(.75f));
-                        novaStar.setDamage(getDamage(recastInstance.getSpellLevel(), serverPlayer));
+                        var vec = target.getBoundingBox().getCenter().subtract(context.position()).normalize();
+                        novaStar.shoot(vec,0.75f);
+                        novaStar.setDamage(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f));
                         novaStar.setHomingTarget(target);
-                        novaStar.setDuration(getDuration(recastInstance.getSpellLevel(),serverPlayer));
-                        level.addFreshEntity(novaStar);
+                        novaStar.setDuration(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0));
+                        context.level().addFreshEntity(novaStar);
                         TrailHandler.attach(novaStar, TrailConfig.of(TrailParticleOptions.of(0xFF00FF, 1.0F), 3));
                     }
                 }
                 if(targets.size() == 1 || i == 1){
                     //Fire Obsidian Star
-                    var target = (LivingEntity) ((ServerLevel) serverPlayer.level()).getEntity(targets.get(i));
+                    var target = (LivingEntity) ((ServerLevel) context.level()).getEntity(targets.get(i));
                     double xOffset = -1;
-                    Vec3 origin = serverPlayer.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
+                    Vec3 origin = context.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
                     if (target != null) {
-                        ObsidianStarEntity obsidianStar = new ObsidianStarEntity(level, serverPlayer);
+                        ObsidianStarEntity obsidianStar = new ObsidianStarEntity(context.level(), context.entityOwner());
                         obsidianStar.setPos(origin);
-                        var vec = target.getBoundingBox().getCenter().subtract(serverPlayer.getEyePosition()).normalize();
-                        obsidianStar.shoot(vec.scale(.75f));
-                        obsidianStar.setDamage(getDamage(recastInstance.getSpellLevel(), serverPlayer));
+                        var vec = target.getBoundingBox().getCenter().subtract(context.position()).normalize();
+                        obsidianStar.shoot(vec,0.75f);
+                        obsidianStar.setDamage(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f));
                         obsidianStar.setHomingTarget(target);
-                        obsidianStar.setDuration(getDuration(recastInstance.getSpellLevel(),serverPlayer));
-                        level.addFreshEntity(obsidianStar);
+                        obsidianStar.setDuration(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0));
+                        context.level().addFreshEntity(obsidianStar);
                         TrailHandler.attach(obsidianStar, TrailConfig.of(TrailParticleOptions.of(0x000003, 1.0F), 3));
                     }
                 }

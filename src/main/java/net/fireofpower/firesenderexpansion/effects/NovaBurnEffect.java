@@ -1,14 +1,15 @@
 package net.fireofpower.firesenderexpansion.effects;
 
-import io.redspace.ironsspellbooks.api.events.SpellPreCastEvent;
 import io.redspace.ironsspellbooks.effect.MagicMobEffect;
+import io.redspace.ironsspellbooks.spells.AbstractSpell;
+import io.redspace.skillcasting.event.SkillCastEvent;
 import net.fireofpower.firesenderexpansion.damage.NovaBurnDamageSource;
 import net.fireofpower.firesenderexpansion.registries.EffectRegistry;
 import net.fireofpower.firesenderexpansion.util.Utils;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.block.RespawnAnchorBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
@@ -25,11 +26,11 @@ public class NovaBurnEffect extends MagicMobEffect {
     }
 
     @SubscribeEvent
-    public static void onSpellCastEvent(SpellPreCastEvent event){
-        LivingEntity caster = event.getEntity();
-        if(caster.hasEffect(EffectRegistry.NOVA_BURN_EFFECT)){
-            float amount = 5 * getNumPositiveEffects(caster) * caster.getEffect(EffectRegistry.NOVA_BURN_EFFECT).getAmplifier();
-            caster.hurt(new NovaBurnDamageSource(caster),amount);
+    public static void onSpellCastEvent(SkillCastEvent event){
+        Entity caster = event.getCastContext().entityOwner();
+        if(event.getSkill().value() instanceof AbstractSpell && caster instanceof LivingEntity living && living.hasEffect(EffectRegistry.NOVA_BURN_EFFECT)) {
+            float amount = 5 * getNumPositiveEffects(living) * living.getEffect(EffectRegistry.NOVA_BURN_EFFECT).getAmplifier();
+            caster.hurt(new NovaBurnDamageSource(caster), amount);
         }
     }
 

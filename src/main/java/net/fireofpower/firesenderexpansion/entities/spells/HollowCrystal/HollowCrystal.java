@@ -7,13 +7,10 @@ import io.redspace.ironsspellbooks.capabilities.magic.MagicManager;
 import io.redspace.ironsspellbooks.damage.DamageSources;
 import io.redspace.ironsspellbooks.entity.mobs.AntiMagicSusceptible;
 import io.redspace.ironsspellbooks.entity.spells.AbstractMagicProjectile;
-import io.redspace.ironsspellbooks.registries.ParticleRegistry;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
 import io.redspace.ironsspellbooks.util.ModTags;
 import io.redspace.ironsspellbooks.util.ParticleHelper;
-import net.acetheeldritchking.aces_spell_utils.AcesSpellUtils;
-import net.acetheeldritchking.aces_spell_utils.utils.ImpactFrameHandler;
-import net.fireofpower.firesenderexpansion.ClientConfig;
+import io.redspace.skillcasting.skill.PlayableSound;
 import net.fireofpower.firesenderexpansion.Config;
 import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.network.AddShaderEffectPacket;
@@ -24,31 +21,22 @@ import net.fireofpower.firesenderexpansion.registries.EntityRegistry;
 import net.fireofpower.firesenderexpansion.registries.ItemRegistry;
 import net.fireofpower.firesenderexpansion.registries.SpellRegistries;
 import net.fireofpower.firesenderexpansion.util.Utils;
-import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.*;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
@@ -72,7 +60,7 @@ public class HollowCrystal extends AbstractMagicProjectile implements GeoEntity,
 
 
 
-    public HollowCrystal(Level level, LivingEntity shooter) {
+    public HollowCrystal(Level level, @Nullable LivingEntity shooter) {
         this((EntityType) EntityRegistry.HOLLOW_CRYSTAL.get(), level);
         this.setOwner(shooter);
         this.setNoGravity(true);
@@ -95,7 +83,7 @@ public class HollowCrystal extends AbstractMagicProjectile implements GeoEntity,
         }
         if(tickCount == getDelay()){
             if(getOwner() != null) {
-                shoot(getOwner().getLookAngle());
+                shoot(getOwner().getLookAngle(),getSpeed());
             }
             handleShootParticles();
             List<ServerPlayer> serverPlayers = level().getEntitiesOfClass(ServerPlayer.class, this.getBoundingBox().inflate(5.5F * 2));
@@ -205,10 +193,10 @@ public class HollowCrystal extends AbstractMagicProjectile implements GeoEntity,
 
     private void damageEntity(Entity entity) {
         if (!victims.get(this).contains(entity) && ! Objects.equals(entity, getOwner())) {
-            DamageSources.applyDamage(entity, damage, SpellRegistries.HOLLOW_CRYSTAL.get().getDamageSource(this, getOwner()));
+            DamageSources.applyDamage(entity, damage, SpellRegistries.HOLLOW_CRYSTAL.get().getDamageSource(this));
             victims.get(this).add(entity);
         }else if (!victims.get(this).contains(entity)){
-            DamageSources.applyDamage(entity,damage/2,SpellRegistries.HOLLOW_CRYSTAL.get().getDamageSource(this,getOwner()));
+            DamageSources.applyDamage(entity,damage/2,SpellRegistries.HOLLOW_CRYSTAL.get().getDamageSource(this));
         }
     }
 
@@ -251,14 +239,8 @@ public class HollowCrystal extends AbstractMagicProjectile implements GeoEntity,
         this.entityData.set(TIME_ALIVE,newTimeAlive);
     }
 
-    @Override
     public float getSpeed() {
         return 3.0F;
-    }
-
-    @Override
-    public Optional<Holder<SoundEvent>> getImpactSound() {
-        return Optional.of(SoundRegistry.EARTHQUAKE_LOOP);
     }
 
     private final AnimationController<HollowCrystal> animationController = new AnimationController<>(this, "controller", 0, this::predicate);

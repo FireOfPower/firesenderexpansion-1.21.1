@@ -1,32 +1,24 @@
 package net.fireofpower.firesenderexpansion.spells;
 
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
-import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*; import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
-import io.redspace.skillcasting.animation.AnimationHolder;
+import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.skillcasting.recast.RecastConfig;
+import io.redspace.skillcasting.registry.SkillcastingComponentTypes;
+import io.redspace.skillcasting.skill.*; import io.redspace.skillcasting.container.*;
 import io.redspace.ironsspellbooks.util.Utils;
-import io.redspace.skillcasting.recast.RecastInstance;
-import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.ChainGrapple.EnderChainHookEntity;
 import net.fireofpower.firesenderexpansion.entities.spells.ChainGrapple.EnderGrappleChain;
-import net.fireofpower.firesenderexpansion.entities.spells.UnstableSwords.rapier.UnstableSummonedRapierEntity;
 import net.fireofpower.firesenderexpansion.registries.ItemRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import top.theillusivec4.curios.api.CuriosApi;
 
 import java.util.List;
 import java.util.Optional;
 
 public class ChainGrappleSpell extends AbstractSpell {
-    private final ResourceLocation spellId = ResourceLocation.fromNamespaceAndPath(FiresEnderExpansion.MODID, "chain_grapple");
 
     private final DefaultConfig defaultConfig = new DefaultConfig()
             .setMinRarity(SpellRarity.EPIC)
@@ -37,9 +29,9 @@ public class ChainGrappleSpell extends AbstractSpell {
 
 
     @Override
-    public List<MutableComponent> getUniqueInfo(int spellLevel, LivingEntity caster){
+    public List<MutableComponent> getUniqueInfo(CastContext context){
         return List.of(
-                Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(getDistance(spellLevel,caster), 1))
+                Component.translatable("ui.irons_spellbooks.distance", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.CAST_RANGE,0f), 1))
         );
     }
 
@@ -52,21 +44,6 @@ public class ChainGrappleSpell extends AbstractSpell {
     }
 
     @Override
-    public AnimationHolder getCastStartAnimation() {
-        return SpellAnimations.THROW_SINGLE_ITEM;
-    }
-
-    @Override
-    public Optional<SoundEvent> getCastFinishSound() {
-        return Optional.of(SoundRegistry.SHADOW_SLASH.get());
-    }
-
-    @Override
-    public ResourceLocation getSpellResource() {
-        return spellId;
-    }
-
-    @Override
     public DefaultConfig getDefaultConfig() {
         return defaultConfig;
     }
@@ -76,34 +53,39 @@ public class ChainGrappleSpell extends AbstractSpell {
         return CastType.INSTANT;
     }
 
-    public void onCast(Level world, int spellLevel, LivingEntity entity, CastSource castSource, MagicData playerMagicData) {
-        if(entity instanceof Player player && net.fireofpower.firesenderexpansion.util.Utils.hasCurio(player, ItemRegistry.ANCIENT_CHAIN.get()) && !playerMagicData.getPlayerRecasts().hasRecastForSpell(getSpellId())){
-            playerMagicData.getPlayerRecasts().addRecast(new RecastInstance(getSpellId(), spellLevel, 3, 80, castSource, null), playerMagicData);
+    @Override
+    public Optional<RecastConfig> provideRecastConfig(CastContext castContext) {
+        if(castContext.entityOwner() instanceof Player player && net.fireofpower.firesenderexpansion.util.Utils.hasCurio(player, ItemRegistry.ANCIENT_CHAIN.get())){
+            return Optional.of(new RecastConfig(3, 80));
         }
-        EnderChainHookEntity projectile = new EnderChainHookEntity(world, entity);
-        projectile.setPos(entity.position().add(0,entity.getEyeHeight(),0));
+        return Optional.empty();
+    }
+
+    public void onCast(ServerLevel world, CastContext context) {
+        EnderChainHookEntity projectile = new EnderChainHookEntity(world, context.entityOwner());
+        projectile.setPos(context.position());
         projectile.setDamage(10);
         int multiplier = 1;
-        if(entity instanceof Player player && net.fireofpower.firesenderexpansion.util.Utils.hasCurio(player, ItemRegistry.ANCIENT_CHAIN.get())){
+        if(context.entityOwner() instanceof Player player && net.fireofpower.firesenderexpansion.util.Utils.hasCurio(player, ItemRegistry.ANCIENT_CHAIN.get())){
             multiplier = 2;
         }
-        projectile.shoot(entity.getLookAngle().normalize().scale(multiplier));
+        projectile.shoot(context.direction(),multiplier);
 
-        EnderGrappleChain chain = new EnderGrappleChain(world, entity, projectile);
+        EnderGrappleChain chain = new EnderGrappleChain(world, context.entityOwner(), projectile);
         chain.setHealth(10);
         chain.setLifetime(200);
-        chain.setMaxLength(getDistance(spellLevel,entity));
+        chain.setMaxLength(context.getOrDefault(SkillcastingComponentTypes.CAST_RANGE,0f));
 
         projectile.setChain(chain);
 
         world.addFreshEntity(projectile);
         world.addFreshEntity(chain);
-
-        super.onCast(world, spellLevel, entity, castSource, playerMagicData);
     }
 
-    private float getDistance(int spellLevel, LivingEntity caster)
-    {
-        return getSpellPower(spellLevel, caster) * 500;
+    @Override
+    public void buildContextComponents(CastContext castContext) {
+        super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RANGE, getSpellPower(castContext) * 25);
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, castContext.getSkillLevel() * 5 + (int)(getSpellPower(castContext)) * 3);
     }
 }

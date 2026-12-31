@@ -160,7 +160,7 @@ public class EnderGrappleChain extends EnderChain implements AntiMagicSusceptibl
         if (level().isClientSide || isInvulnerableTo(source)) {
             return false;
         }
-        if (DamageSources.isFriendlyFireBetween(source.getEntity(), getOwner())) {
+        if (getOwner() != null && source.getEntity() != null && getOwner().isAlliedTo(source.getEntity())) {
             return false;
         }
         setHealth(getHealth() - amount);

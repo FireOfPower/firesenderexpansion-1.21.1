@@ -3,7 +3,6 @@ package net.fireofpower.firesenderexpansion.items.weapons.void_staff_holder;
 import io.redspace.ironsspellbooks.entity.spells.EarthquakeAoe;
 import io.redspace.ironsspellbooks.entity.spells.black_hole.BlackHole;
 import io.redspace.ironsspellbooks.registries.SoundRegistry;
-import io.redspace.ironsspellbooks.util.ItemPropertiesHelper;
 import net.fireofpower.firesenderexpansion.Config;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
@@ -30,8 +29,9 @@ import java.util.function.Consumer;
 public class VoidStaffHolder extends Item implements GeoItem {
 
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-    public VoidStaffHolder() {
-        super(ItemPropertiesHelper.equipment(1).rarity(Rarity.UNCOMMON).fireResistant());
+    public VoidStaffHolder(Properties properties) {
+        super(properties);
+        //super(ItemPropertiesHelper.equipment(1).rarity(Rarity.UNCOMMON).fireResistant());
     }
 
     @Override

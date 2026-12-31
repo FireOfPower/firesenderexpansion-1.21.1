@@ -44,7 +44,7 @@ public class EnderChainHookEntity extends AbstractMagicProjectile {
     private boolean inGround;
     private boolean markedForDiscard = false;
 
-    public EnderChainHookEntity(Level level, LivingEntity owner){
+    public EnderChainHookEntity(Level level, @Nullable Entity owner){
         this((EntityType) EntityRegistry.ENDER_CHAIN_HOOK.get(), level);
         this.setOwner(owner);
         this.setNoGravity(true);
@@ -130,14 +130,8 @@ public class EnderChainHookEntity extends AbstractMagicProjectile {
         super.onHitEntity(pResult);
     }
 
-    @Override
     public float getSpeed() {
         return 2f;
-    }
-
-    @Override
-    public Optional<Holder<SoundEvent>> getImpactSound() {
-        return Optional.of(SoundRegistry.CHARGE_CHAINS);
     }
 
     @Override
