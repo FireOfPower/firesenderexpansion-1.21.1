@@ -18,7 +18,7 @@ public class EnderTreasuryKeyCurio extends SimpleDescriptiveCurio {
     private static final Component description = Component.translatable("item.firesenderexpansion.ender_treasury_key.desc").withStyle(ChatFormatting.DARK_PURPLE);
 
     public EnderTreasuryKeyCurio(Properties properties) {
-        super(properties.component(ComponentRegistry.IMBUED_SPELL_CONTAINER, ImbuedContainer.create(false, new SkillData(SpellRegistries.GATE_OF_ENDER.get(), 1, true),new SkillData(SpellRegistries.GATE_CHAIN.get(),1,true))),Curios.NECKLACE_SLOT);
+        super(properties.component(ComponentRegistry.IMBUED_SPELL_CONTAINER, ImbuedContainer.create(false, new SkillData(SpellRegistries.GATE_OF_ENDER, 1, true),new SkillData(SpellRegistries.GATE_CHAIN,1,true))),Curios.NECKLACE_SLOT);
     }
 
     @Override

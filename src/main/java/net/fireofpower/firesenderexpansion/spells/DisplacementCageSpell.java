@@ -9,6 +9,7 @@ import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.ironsspellbooks.entity.spells.target_area.TargetedAreaEntity;
 import io.redspace.skillcasting.util.RaycastBuilder;
 import io.redspace.skillcasting.util.SkillcastingUtils;
+import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.TeleportAoe;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -55,7 +56,8 @@ public class DisplacementCageSpell extends AbstractSpell {
 
     @Override
     public boolean checkPreCastConditions(CastContext castContext) {
-        return SkillcastingUtils.preCastTargetHelper(castContext, 0.15f);
+        SkillcastingUtils.preCastTargetHelper(castContext, 0.15f);
+        return true;
     }
 
     @Override
@@ -78,6 +80,7 @@ public class DisplacementCageSpell extends AbstractSpell {
         aoeEntity.setOwner(context.entityOwner());
         aoeEntity.setCircular();
         aoeEntity.setRadius(context.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,0f));
+        FiresEnderExpansion.LOGGER.debug("Placed aoe entity with lifetime of {}",context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0));
         aoeEntity.setDuration(context.getOrDefault(SkillcastingComponentTypes.EFFECT_DURATION_TICKS,0));
         aoeEntity.setPos(spawn);
         world.addFreshEntity(aoeEntity);
@@ -91,7 +94,8 @@ public class DisplacementCageSpell extends AbstractSpell {
     @Override
     public void buildContextComponents(CastContext castContext) {
         super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RANGE, 32f);
         castContext.set(SkillcastingComponentTypes.CAST_RADIUS, 6f);
-        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, castContext.getSkillLevel() * 5 + (int)(getSpellPower(castContext)) * 3);
+        castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, (int)(getSpellPower(castContext)) * 10);
     }
 }

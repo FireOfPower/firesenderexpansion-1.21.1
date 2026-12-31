@@ -12,6 +12,7 @@ import io.redspace.ironsspellbooks.data.CameraShakeManager;
 import io.redspace.ironsspellbooks.util.Utils;
 import io.redspace.skillcasting.recast.RecastResult;
 import net.acetheeldritchking.aces_spell_utils.utils.ChromaticAberrationHandler;
+import net.fireofpower.firesenderexpansion.FiresEnderExpansion;
 import net.fireofpower.firesenderexpansion.entities.spells.HollowCrystal.HollowCrystal;
 import net.fireofpower.firesenderexpansion.registries.EffectRegistry;
 import net.fireofpower.firesenderexpansion.registries.ItemRegistry;
@@ -32,7 +33,7 @@ public class HollowCrystalSpell extends AbstractSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.firesenderexpansion.hollow_crystal_damage", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f),1)),
+                Component.translatable("ui.firesenderexpansion.hollow_crystal_damage", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f) * context.getSkillLevel(),1)),
                 Component.translatable("ui.firesenderexpansion.charge_count", context.getSkillLevel())
         );
     }
@@ -72,8 +73,6 @@ public class HollowCrystalSpell extends AbstractSpell {
                     handleFiring(context,true);
                 }
             }
-        }else{
-            handleFiring(context,true);
         }
     }
 
@@ -96,7 +95,7 @@ public class HollowCrystalSpell extends AbstractSpell {
             //do I need to do anything to sync here?
         }
         int chargeMult = context.entityOwner() instanceof LivingEntity living && living.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT) ? living.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() : 0;
-        chargeMult = fireWithoutEffect && chargeMult == 0 ? 1 : 0;
+        chargeMult = fireWithoutEffect && chargeMult == 0 ? 1 : chargeMult;
         if (chargeMult > 0) {
             //animation (Needs to be updated)
 //            if(context.entityOwner() instanceof LivingEntity living) {
@@ -108,8 +107,9 @@ public class HollowCrystalSpell extends AbstractSpell {
                 living.addEffect(new MobEffectInstance(EffectRegistry.LOCKED_CAMERA_EFFECT, 20, 1, true, false));
             }
             HollowCrystal hollowCrystal = new HollowCrystal(context.level(), context.entityOwner() instanceof LivingEntity living ? living : null);
-            hollowCrystal.setPos(context.position().add(context.direction().scale(2.5)));
-            hollowCrystal.setDamage(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f));
+            hollowCrystal.setPos(context.position(PositionAnchor.CASTING_POSITION_CENTER).subtract(0,hollowCrystal.getBbHeight() /2,0).add(context.direction().normalize().scale(2.5)));
+            hollowCrystal.setDamage(context.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f)
+                    * Math.max(1,context.entityOwner() instanceof LivingEntity living && living.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT)? living.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() : 0));
             //hollowCrystal.setDeltaMovement(0,0,0);
             hollowCrystal.setDelay(20);
 
@@ -124,6 +124,10 @@ public class HollowCrystalSpell extends AbstractSpell {
                 living.removeEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT);
             }
             context.level().addFreshEntity(hollowCrystal);
+            hollowCrystal.setXRot(context.getXRot());
+            hollowCrystal.xRotO = context.getXRot();
+            hollowCrystal.setYRot(context.getYRot());
+            hollowCrystal.yRotO = context.getYRot();
         }
     }
 
@@ -131,7 +135,7 @@ public class HollowCrystalSpell extends AbstractSpell {
     public void buildContextComponents(CastContext castContext) {
         super.buildContextComponents(castContext);
         // Replaces getDamage
-        castContext.set(SkillcastingComponentTypes.DAMAGE, 15 * getSpellPower(castContext)/50 * Math.max(1,castContext.entityOwner() instanceof LivingEntity living && living.hasEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT)? living.getEffect(EffectRegistry.HOLLOW_CRYSTAL_EFFECT).getAmplifier() : 0));
+        castContext.set(SkillcastingComponentTypes.DAMAGE, 15 * getSpellPower(castContext)/50);
     }
 
     @Override

@@ -47,7 +47,9 @@ public class EnderGrappleChain extends EnderChain implements AntiMagicSusceptibl
         this(EntityRegistry.ENDER_GRAPPLE_CHAIN.get(), level);
         setOwner(owner);
         setVictim(victim);
-        setPos(owner.position());
+        if(owner != null) {
+            setPos(owner.position());
+        }
     }
 
     public float getMaxLength() {

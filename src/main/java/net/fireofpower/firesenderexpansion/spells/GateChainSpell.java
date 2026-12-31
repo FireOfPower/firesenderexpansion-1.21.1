@@ -95,6 +95,7 @@ public class GateChainSpell extends AbstractSpell {
     @Override
     public void buildContextComponents(CastContext castContext) {
         super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RANGE, 16f);
         castContext.set(SkillcastingComponentTypes.PROJECTILE_COUNT, 2);
         castContext.set(SkillcastingComponentTypes.CONSTRUCT_HEALTH, 15 * getSpellPower(castContext));
     }

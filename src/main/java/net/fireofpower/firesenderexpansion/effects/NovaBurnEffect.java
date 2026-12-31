@@ -26,7 +26,7 @@ public class NovaBurnEffect extends MagicMobEffect {
     }
 
     @SubscribeEvent
-    public static void onSpellCastEvent(SkillCastEvent event){
+    public static void onSpellCastEvent(SkillCastEvent.PostCast event){
         Entity caster = event.getCastContext().entityOwner();
         if(event.getSkill().value() instanceof AbstractSpell && caster instanceof LivingEntity living && living.hasEffect(EffectRegistry.NOVA_BURN_EFFECT)) {
             float amount = 5 * getNumPositiveEffects(living) * living.getEffect(EffectRegistry.NOVA_BURN_EFFECT).getAmplifier();

@@ -63,6 +63,11 @@ public class ArcaneSliceSpell extends AbstractSpell {
     @Override
     public void buildContextComponents(CastContext castContext) {
         super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RANGE, 32f);
+        if(castContext.level().isClientSide()){
+            castContext.set(SkillcastingComponentTypes.DAMAGE, (float) (getSpellPower(castContext) * 0.77));
+            return;
+        }
         LivingEntity targeted = SkillcastingUtils.getTargetedLivingEntity((ServerLevel) castContext.level(), castContext);
         if (targeted instanceof ServerPlayer player) {
             MagicData magicData = MagicData.get(player);

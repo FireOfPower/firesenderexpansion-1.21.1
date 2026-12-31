@@ -62,6 +62,9 @@ public class ChainGrappleSpell extends AbstractSpell {
     }
 
     public void onCast(ServerLevel world, CastContext context) {
+        if(context.entityOwner() == null){
+            return;
+        }
         EnderChainHookEntity projectile = new EnderChainHookEntity(world, context.entityOwner());
         projectile.setPos(context.position());
         projectile.setDamage(10);

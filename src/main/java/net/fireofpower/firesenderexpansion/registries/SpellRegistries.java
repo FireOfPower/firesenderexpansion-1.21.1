@@ -25,18 +25,18 @@ public class SpellRegistries {
         return SPELLS.register(name, skill);
     }
 
-    public static final Supplier<AbstractSpell> ARCANE_SLICE = registerSpell("arcane_slice",ArcaneSliceSpell::new);
-    public static final Supplier<AbstractSpell> ASPECT_OF_THE_SHULKER = registerSpell("aspect_of_the_shulker",AspectOfTheShulkerSpell::new);
-    public static final Supplier<AbstractSpell> HOLLOW_CRYSTAL = registerSpell("hollow_crystal",HollowCrystalSpell::new);
-    public static final Supplier<AbstractSpell> DIMENSIONAL_ADAPTATION = registerSpell("dimensional_adaptation", DimensionalAdaptationSpell::new);
-    public static final Supplier<AbstractSpell> OBSIDIAN_ROD = registerSpell("obsidian_rods",ObsidianRodSpell::new);
-    public static final Supplier<AbstractSpell> INFINITE_VOID = registerSpell("infinite_void",InfiniteVoidSpell::new);
-    public static final Supplier<AbstractSpell> DRAGONS_FURY = registerSpell("dragons_fury",DragonsFurySpell::new);
-    public static final Supplier<AbstractSpell> GATE_OF_ENDER = registerSpell("gate_of_ender",GateOfEnderSpell::new);
-    public static final Supplier<AbstractSpell> DISPLACEMENT_CAGE = registerSpell("displacement_cage",DisplacementCageSpell::new);
-    public static final Supplier<AbstractSpell> BINARY_STARS = registerSpell("binary_stars",BinaryStarsSpell::new);
-    public static final Supplier<AbstractSpell> SCINTILLATING_STRIDE = registerSpell("scintillating_stride",ScintillatingStrideSpell::new);
-    public static final Supplier<AbstractSpell> ENDS_REJUVENATION = registerSpell("ends_rejuvenation",EndsRejuvenationSpell::new);
-    public static final Supplier<AbstractSpell> CHAIN_GRAPPLE = registerSpell("chain_grapple",ChainGrappleSpell::new);
-    public static final Supplier<AbstractSpell> GATE_CHAIN = registerSpell("gate_chain",GateChainSpell::new);
+    public static final DeferredHolder<AbstractSkill,ArcaneSliceSpell> ARCANE_SLICE = registerSpell("arcane_slice",ArcaneSliceSpell::new);
+    public static final DeferredHolder<AbstractSkill,AspectOfTheShulkerSpell> ASPECT_OF_THE_SHULKER = registerSpell("aspect_of_the_shulker",AspectOfTheShulkerSpell::new);
+    public static final DeferredHolder<AbstractSkill,HollowCrystalSpell> HOLLOW_CRYSTAL = registerSpell("hollow_crystal",HollowCrystalSpell::new);
+    public static final DeferredHolder<AbstractSkill,DimensionalAdaptationSpell> DIMENSIONAL_ADAPTATION = registerSpell("dimensional_adaptation", DimensionalAdaptationSpell::new);
+    public static final DeferredHolder<AbstractSkill,ObsidianRodSpell> OBSIDIAN_ROD = registerSpell("obsidian_rod",ObsidianRodSpell::new);
+    public static final DeferredHolder<AbstractSkill,InfiniteVoidSpell> INFINITE_VOID = registerSpell("infinite_void",InfiniteVoidSpell::new);
+    public static final DeferredHolder<AbstractSkill,DragonsFurySpell> DRAGONS_FURY = registerSpell("dragons_fury",DragonsFurySpell::new);
+    public static final DeferredHolder<AbstractSkill,GateOfEnderSpell> GATE_OF_ENDER = registerSpell("gate_of_ender",GateOfEnderSpell::new);
+    public static final DeferredHolder<AbstractSkill,DisplacementCageSpell> DISPLACEMENT_CAGE = registerSpell("displacement_cage",DisplacementCageSpell::new);
+    public static final DeferredHolder<AbstractSkill,BinaryStarsSpell> BINARY_STARS = registerSpell("binary_stars",BinaryStarsSpell::new);
+    public static final DeferredHolder<AbstractSkill,ScintillatingStrideSpell> SCINTILLATING_STRIDE = registerSpell("scintillating_stride",ScintillatingStrideSpell::new);
+    public static final DeferredHolder<AbstractSkill,EndsRejuvenationSpell> ENDS_REJUVENATION = registerSpell("ends_rejuvenation",EndsRejuvenationSpell::new);
+    public static final DeferredHolder<AbstractSkill,ChainGrappleSpell> CHAIN_GRAPPLE = registerSpell("chain_grapple",ChainGrappleSpell::new);
+    public static final DeferredHolder<AbstractSkill,GateChainSpell> GATE_CHAIN = registerSpell("gate_chain",GateChainSpell::new);
 }

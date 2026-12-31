@@ -68,7 +68,8 @@ public class GateOfEnderSpell extends AbstractSpell {
 
     @Override
     public boolean checkPreCastConditions(CastContext castContext) {
-        return SkillcastingUtils.preCastTargetHelper(castContext, 0.15f);
+        SkillcastingUtils.preCastTargetHelper(castContext, 0.15f);
+        return true;
     }
 
     @Override
@@ -133,11 +134,24 @@ public class GateOfEnderSpell extends AbstractSpell {
         radius *= context.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,0f) / 3;
         double xOffset = Math.cos(degree) * radius;
         double yOffset = Math.sin(degree) * radius + 2;
-        double cosPsi = Math.cos(Math.toRadians(context.getYRot()));
-        double sinPsi = Math.sin(Math.toRadians(context.getYRot()));
-        double cosTheta = Math.cos(Math.toRadians(context.getXRot()));
-        double sinTheta = Math.sin(Math.toRadians(context.getXRot()));
-        Vec3 origin = context.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
+        double cosPsi;
+        double sinPsi;
+        double cosTheta;
+        double sinTheta;
+        Vec3 origin;
+        if(context.entityOwner() != null){
+            cosPsi = Math.cos(Math.toRadians(context.entityOwner().getYRot()));
+            sinPsi = Math.sin(Math.toRadians(context.entityOwner().getYRot()));
+            cosTheta = Math.cos(Math.toRadians(context.entityOwner().getXRot()));
+            sinTheta = Math.sin(Math.toRadians(context.entityOwner().getXRot()));
+            origin = context.entityOwner().position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
+        }else{
+            cosPsi = Math.cos(Math.toRadians(context.getYRot()));
+            sinPsi = Math.sin(Math.toRadians(context.getYRot()));
+            cosTheta = Math.cos(Math.toRadians(context.getXRot()));
+            sinTheta = Math.sin(Math.toRadians(context.getXRot()));
+            origin = context.position().add(xOffset* cosPsi- yOffset * sinTheta * sinPsi,yOffset * cosTheta,xOffset * sinPsi + yOffset * sinTheta * cosPsi);
+        }
         //Making the gate
         GatePortal gate = new GatePortal(context.level(),context.entityOwner(), delay);
         gate.setPos(origin);
@@ -179,6 +193,7 @@ public class GateOfEnderSpell extends AbstractSpell {
     @Override
     public void buildContextComponents(CastContext castContext) {
         super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RANGE, 32f);
         // Replaces getDamage
         castContext.set(SkillcastingComponentTypes.DAMAGE, getSpellPower(castContext) * 0.5f);
         // Replaces getRadius

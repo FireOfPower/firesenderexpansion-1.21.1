@@ -30,7 +30,7 @@ public class EndsRejuvenationSpell extends AbstractSpell {
     @Override
     public List<MutableComponent> getUniqueInfo(CastContext context) {
         return List.of(
-                Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(context.getSkillcastingData().castDuration(), 1)),
+                Component.translatable("ui.irons_spellbooks.duration", Utils.timeFromTicks(getDuration(context), 1)),
                 Component.translatable("ui.irons_spellbooks.summon_count", context.getOrDefault(SkillcastingComponentTypes.SUMMON_COUNT,-1)),
                 Component.translatable("ui.irons_spellbooks.hp", Utils.stringTruncation(context.getOrDefault(SkillcastingComponentTypes.SUMMON_HEALTH,-1f),1))
         );

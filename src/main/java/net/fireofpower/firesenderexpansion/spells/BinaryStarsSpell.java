@@ -75,6 +75,7 @@ public class BinaryStarsSpell extends AbstractSpell {
     @Override
     public void buildContextComponents(CastContext castContext) {
         super.buildContextComponents(castContext);
+        castContext.set(SkillcastingComponentTypes.CAST_RANGE, 32f);
         castContext.set(SkillcastingComponentTypes.DAMAGE, getSpellPower(castContext) * 0.15F);
         castContext.set(SkillcastingComponentTypes.EFFECT_DURATION_TICKS, (int)this.getSpellPower(castContext) * 2);
     }

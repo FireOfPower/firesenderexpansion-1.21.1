@@ -3,7 +3,9 @@ package net.fireofpower.firesenderexpansion.spells;
 import io.redspace.ironsspellbooks.config.spell_config.DefaultConfig;
 import io.redspace.ironsspellbooks.data.MagicData;
 import io.redspace.ironsspellbooks.registries.SchoolRegistry;
-import io.redspace.ironsspellbooks.spells.*; import io.redspace.skillcasting.cast.*;
+import io.redspace.ironsspellbooks.spells.*;
+import io.redspace.ironsspellbooks.spells.fire.BurningDashSpell;
+import io.redspace.skillcasting.cast.*;
 import io.redspace.skillcasting.component.ComponentType;
 import io.redspace.skillcasting.recast.RecastConfig;
 import io.redspace.skillcasting.recast.RecastResult;
@@ -81,7 +83,7 @@ public class ScintillatingStrideSpell extends AbstractSpell {
     }
 
     private float getForce(CastContext castContext) {
-        return 1 + getSpellPower(castContext) * 0.02f;
+        return 1 + getSpellPower(castContext) * 0.1f;
     }
 
     @Override
@@ -104,19 +106,21 @@ public class ScintillatingStrideSpell extends AbstractSpell {
         if (context.getSkillcastingData().recasts().hasRecast(this)) {
             return;
         }
-        if(context.entityOwner() instanceof LivingEntity entity && !entity.hasEffect(EffectRegistry.STRIDING_EFFECT)){
-            entity.hasImpulse = true;
-            Vec3 angleVector = context.direction()
-                    .multiply(3, 1, 3)
-                    .normalize()
-                    .add(0, .25, 0)
-                    .scale(getForce(context));
 
+        if(context.entityOwner() instanceof LivingEntity entity && !entity.hasEffect(EffectRegistry.STRIDING_EFFECT)){
+            Vec3 forward = context.direction();
+            var vec = forward.multiply(3, 1, 3).normalize().add(0, .25, 0).scale(getForce(context));
+            if (entity.onGround()) {
+                entity.setPos(entity.position().add(0, 1.5, 0));
+                vec.add(0, 0.25, 0);
+            }
             entity.setDeltaMovement(new Vec3(
-                    Mth.lerp(1, entity.getDeltaMovement().x, angleVector.x),
-                    Mth.lerp(1, entity.getDeltaMovement().y, angleVector.y),
-                    Mth.lerp(1, entity.getDeltaMovement().z, angleVector.z)
+                    Mth.lerp(.75f, entity.getDeltaMovement().x, vec.x),
+                    Mth.lerp(.75f, entity.getDeltaMovement().y, vec.y),
+                    Mth.lerp(.75f, entity.getDeltaMovement().z, vec.z)
             ));
+            entity.hurtMarked = true;
+            entity.invulnerableTime = 20;
 
             entity.addEffect(new MobEffectInstance(EffectRegistry.STRIDING_EFFECT, 100, 1, false, false, false));
         }
@@ -136,7 +140,9 @@ public class ScintillatingStrideSpell extends AbstractSpell {
 
             castContext.level().getEntitiesOfClass(LivingEntity.class, net.fireofpower.firesenderexpansion.util.Utils.cubeBoxPos(castContext.position(),castContext.getOrDefault(SkillcastingComponentTypes.CAST_RADIUS,0f)))
                     .stream().forEach(e -> {
-                        DamageSources.applyDamage(e, castContext.getOrDefault(SkillcastingComponentTypes.DAMAGE,0f), new ScintillatingDamageSource(castContext.entityOwner()));
+                        if(!(castContext.entityOwner() != null && castContext.entityOwner().isAlliedTo(e) || castContext.entityOwner().is(e))) {
+                            DamageSources.applyDamage(e, castContext.getOrDefault(SkillcastingComponentTypes.DAMAGE, 0f), new ScintillatingDamageSource(castContext.entityOwner()));
+                        }
                     });
                 living.removeEffect(EffectRegistry.STRIDING_EFFECT);
             }

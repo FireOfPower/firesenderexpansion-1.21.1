@@ -58,7 +58,7 @@ public class InfiniteVoidSpell extends AbstractSpell {
     
     @Override
     public void onCast(ServerLevel level, CastContext context) {
-        if(context.entityOwner() instanceof LivingEntity){
+        if(!(context.entityOwner() instanceof LivingEntity)){
             return;
         }
         int refinement = (int)(getRefinement(context));

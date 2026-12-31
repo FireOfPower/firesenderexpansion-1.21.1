@@ -46,8 +46,9 @@ public class ItemRegistry {
     //Items
     public static final DeferredHolder<Item, Item> VOID_STAFF = registerItem("void_staff",
             (properties) -> new VoidStaffItem( ExtendedSwordItem.imbued(
-                    properties.stacksTo(1).fireResistant().rarity(Rarity.EPIC).attributes(ExtendedSwordItem.createAttributes(WeaponTiers.VOID_STAFF)),
-                    new SkillData(SpellRegistries.INFINITE_VOID.get(), 1))));
+                    properties.fireResistant().rarity(Rarity.EPIC).attributes(ExtendedSwordItem.createAttributes(WeaponTiers.VOID_STAFF)),
+                    new SkillData(SpellRegistries.INFINITE_VOID, 1))));
+
     public static final DeferredHolder<Item,Item> INFUSED_OBSIDIAN_FRAGMENTS = registerItem("infused_obsidian_fragments",
             (properties) -> new InfusedObsidianFragments(
                     properties.stacksTo(64).fireResistant().rarity(Rarity.COMMON)));

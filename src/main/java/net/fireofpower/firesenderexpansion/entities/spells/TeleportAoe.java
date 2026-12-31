@@ -60,14 +60,14 @@ public class TeleportAoe extends AoeEntity implements AntiMagicSusceptible {
     @Override
     public void tick() {
 
-        if(!level().isClientSide()) {
+        if(!level().isClientSide() && getOwner() != null && getOwner() instanceof LivingEntity living && !living.isDeadOrDying()) {
             //get everyone sorta nearby (it's a square instead of a circle with radius dimensions)
             List<LivingEntity> targets = this.level().getEntitiesOfClass(LivingEntity.class, new AABB(this.getX() - getRadius(), this.getY() - MAX_HEIGHT, this.getZ() - getRadius(), this.getX() + getRadius(), this.getY() + MAX_HEIGHT, this.getZ() + getRadius()));
             for (int i = 0; i < targets.size(); i++) {
                 //update the trackedTargets list
                 Vec3 distFromCircleCenter = new Vec3((float) (targets.get(i).position().x - this.position().x), 0, (float) (targets.get(i).position().z - this.position().z));
                 //if we're not already tracking them, then start tracking them and apply the shader
-                if (!trackedTargets.contains(targets.get(i)) && distFromCircleCenter.horizontalDistance() < getRadius() && !Objects.equals(targets.get(i), getOwner()) && getOwner().isAlliedTo(targets.get(i)) && !(targets.get(i) instanceof ServerPlayer serverPlayer && (serverPlayer.isSpectator() || serverPlayer.isCreative()))) {
+                if (!trackedTargets.contains(targets.get(i)) && distFromCircleCenter.horizontalDistance() < getRadius() && !Objects.equals(targets.get(i), getOwner()) && !getOwner().isAlliedTo(targets.get(i)) && !(targets.get(i) instanceof ServerPlayer serverPlayer && (serverPlayer.isSpectator() || serverPlayer.isCreative()))) {
                     trackedTargets.add(targets.get(i));
                     level().playSound((Player) null, targets.get(i).position().x, targets.get(i).position().y, targets.get(i).position().z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 2.0F, 1.0F);
                 }
